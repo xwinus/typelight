@@ -23,12 +23,13 @@ production architecture; there is one desktop implementation to maintain.
 ## Toolbar interaction contract
 
 The primary palette always shows eight tools in the same order and with equal
-spacing: Drawer, Pages, New Text, Open, Export Text, Find, Lamp, and Sound.
+spacing: Drawer, Pages, New Text, Open, Save a Copy, Find, Lamp, and Sound.
 Opening another view must not resize the palette, move a target, hide an icon,
 or change an action's meaning. Pages remains visible but disabled for a
-single-page document; its accessible label explains why. New Text and Export
-Text work from the drawer as well as the editor. Library backup belongs to the
-drawer header and the File menu, never in place of Export Text. Tests enforce
+single-page document; its accessible label explains why. New Text and Save a
+Copy work from the drawer as well as the editor. The drawer header shows the
+library summary and a button that opens the texts folder; the portable library
+backup lives in the File menu, never in place of Save a Copy. Tests enforce
 both position stability and the absence of empty icon slots.
 
 ## Writing controls
@@ -53,9 +54,55 @@ Replace all changes all matches as one undoable edit. An empty replacement
 deletes matches. Drawer texts remain unchanged. The Edit menu also exposes
 Find and Replace….
 
-Open imports a copy into the library; later edits do not change the source
-file. Export Text writes a separate copy to the chosen location. Autosave
-continues to save the library rather than overwriting an opened or exported file.
+## Texts as files
+
+The drawer is a folder. Every text in the machine and in the drawer is a plain
+text file in the texts folder, `Documents/Typelight` by default (`Texts` inside
+the data directory when `TYPELIGHT_DATA_DIR` is set; `TYPELIGHT_TEXTS_DIR`
+overrides both). File → Choose Texts Folder… switches the drawer to another
+folder; the texts of the old folder stay there untouched. File → Show Texts
+Folder, the drawer header button, and Show Current Text in Finder/Explorer open
+it in the system file manager.
+
+- A text is saved into its file as it is written (`desktop/electron/text-folder.cjs`).
+  Cmd/Ctrl+S finishes saving and names the file; Cmd/Ctrl+Shift+S, Save a Copy…,
+  writes a separate copy elsewhere.
+- A file is named after the text's name. An unnamed text is `Untitled.txt` until
+  its first line is finished, then named after that line (at most 60 characters).
+  A taken name is numbered (`Notes 2.txt`). Renaming in Typelight renames the
+  file; renaming the file elsewhere renames the text. An emptied text keeps its
+  file name. Names avoid characters and names that Windows, macOS, or Linux refuse.
+- Open… (and dropping files on the window) edits a text file where it lies; the
+  drawer notes its folder (“in Desktop”). File → Move Current Text into Texts
+  Folder moves it into the drawer folder. Throwing such a text away only forgets
+  it; its file is never moved or deleted. Opening a JSON backup imports its
+  texts into the folder as new files.
+- Files keep their encoding (UTF-8 or windows-1250), byte order mark, and line
+  endings. A windows-1250 file that gains a character it cannot hold is written
+  as UTF-8 from then on, with a notice. Tabs become four spaces when a text is
+  edited, as in the editor.
+- Files added, changed, renamed, or deleted in the folder by other applications
+  reach the open drawer: the folder is watched, and everything is checked again
+  when the window is focused. A file deleted elsewhere leaves the drawer; the text
+  in the machine is written again instead.
+- Nothing overwrites a change Typelight has not seen. If a file changes outside
+  while its text is being written, the file keeps the other version (shown in the
+  drawer) and the text in the machine continues as `Name (Typelight copy).txt`.
+- Throwing a text on the floor moves its file to the system Trash at once (or,
+  without one, to `Thrown Away` in the data directory). Smoothing the ball out
+  writes the file again. The floor keeps five balls for 30 days; sweeping it
+  removes the balls only.
+- An empty, unnamed sheet put away discards its (empty) file. A non-empty file
+  that the drawer stops listing for any other reason is put back on the pile.
+- If the whole folder disappears (renamed, moved, or on an unmounted drive), it
+  is created again and every text is written into it; nothing leaves the drawer.
+
+`texts.json` in the data directory records which file holds which text. If it
+is damaged it is set aside and texts are matched to their files by content, so
+no duplicates appear. The library (`library.json`) still holds the pile order,
+positions, floor, and preferences, plus a copy of every text for snapshots and
+Version History. At startup the files win over the library's copies. The first
+start with texts as files keeps the previous library in `Before Text Files`.
 
 ## Develop and build
 
@@ -161,7 +208,8 @@ the distributions selected for the release.
 
 ## Documents and recovery
 
-The library is a versioned `library.json` file in the application data directory:
+The library state is a versioned `library.json` file in the application data
+directory (the texts themselves are files in the texts folder; see above):
 
 - macOS: `~/Library/Application Support/Typelight/`
 - Windows: `%APPDATA%/Typelight/`

@@ -243,4 +243,9 @@ class LibraryStore {
   }
 }
 
-module.exports = { LibraryStore, MAXIMUM_BYTES, atomicWrite };
+// Checks values before anything is done with them; previous limits it to what has changed.
+function validateValues(values, previous = {}) {
+  validate(ownValues(values), previous);
+}
+
+module.exports = { LibraryStore, MAXIMUM_BYTES, atomicWrite, validateValues };

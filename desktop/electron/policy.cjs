@@ -1,6 +1,7 @@
 const { SNAPSHOT_ID } = require('./history.cjs');
-const CHANNEL_TYPES = new Set(['ready', 'state', 'save', 'save-changes', 'open', 'export', 'zoom',
-  'history-list', 'history-contents', 'history-document']);
+const path = require('node:path');
+const CHANNEL_TYPES = new Set(['ready', 'state', 'save', 'save-changes', 'sync', 'where', 'reveal-folder',
+  'open', 'open-paths', 'export', 'zoom', 'history-list', 'history-contents', 'history-document']);
 
 function trustedFrame(event, window, seed = false) {
   if (!window || window.isDestroyed() || event.sender !== window.webContents ||
@@ -16,6 +17,12 @@ function validateMessage(message) {
   if (message.type === 'export' && (typeof message.name !== 'string' ||
       typeof message.content !== 'string' || !message.name || message.name.includes('\0'))) {
     throw new Error('Invalid export.');
+  }
+  // Dropped files: absolute paths of text files or backups, as the operating system gave them.
+  if (message.type === 'open-paths' && (!Array.isArray(message.paths) || !message.paths.length ||
+      message.paths.length > 200 || !message.paths.every(file => typeof file === 'string' && file &&
+        !file.includes('\0') && path.isAbsolute(file) && /\.(?:txt|text|md|markdown|json)$/i.test(file)))) {
+    throw new Error('Invalid files to open.');
   }
   if (message.type === 'zoom' && ![.75, 1, 1.25, 1.5, 1.75, 2].includes(message.factor)) {
     throw new Error('Invalid zoom factor.');

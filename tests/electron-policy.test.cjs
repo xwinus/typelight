@@ -33,3 +33,12 @@ test('other origins, child frames, destroyed windows and malformed requests are 
     assert.throws(() => validateMessage(message));
   }
 });
+
+test('dropped files may only be absolute paths to text files or backups', () => {
+  assert.equal(validateMessage({ type: 'open-paths', paths: ['/Users/me/Dopis domů.txt', '/tmp/backup.JSON'] }).type, 'open-paths');
+  for (const paths of [[], ['relative.txt'], ['/etc/passwd'], ['/tmp/a.txt\0.png'], [12], 'not a list',
+    Array.from({ length: 201 }, (_, i) => `/tmp/${i}.txt`)]) {
+    assert.throws(() => validateMessage({ type: 'open-paths', paths }), /Invalid files to open/);
+  }
+  for (const type of ['sync', 'where', 'reveal-folder']) assert.equal(validateMessage({ type }).type, type);
+});

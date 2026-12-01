@@ -10,7 +10,8 @@
   let acknowledged = { ...values };
   delete window.__typelightSeed;
   let editor = null, revision = 0, written = 0, pending = null, timer = null;
-  let error = '', dirty = false, stateTimer = null;
+  let error = '', dirty = false, stateTimer = null, syncWanted = false;
+  let places = { ...(host.takePlaces ? host.takePlaces() : {}) };
   const imports = new Set();
   const fieldSizes = new Map(), encoder = new TextEncoder();
   const envelopeBytes = encoder.encode('{"version":1,"values":{}}').byteLength;
@@ -69,15 +70,17 @@
       if (written !== revision) return write();
       return true;
     }
-    if (written === revision) { dirty = false; report(); return true; }
+    if (written === revision && !syncWanted) { dirty = false; report(); return true; }
+    syncWanted = false;
     const saving = revision;
     const snapshot = { ...values };
     const changes = Object.fromEntries(Object.entries(snapshot).filter(([key, value]) => acknowledged[key] !== value));
     pending = request(host.saveChanges === true ? { type: 'save-changes', changes } : { type: 'save', values: snapshot });
     report();
     try {
-      await pending;
-      acknowledged = snapshot;
+      const result = await pending;
+      acknowledged = { ...snapshot };
+      takeUp(result, snapshot);
       written = saving;
       dirty = written !== revision;
       error = '';
@@ -90,6 +93,34 @@
     }
     if (written !== revision) return write();
     return true;
+  }
+
+  // What the host found in the files: texts changed or added outside, names, notices.
+  // A value edited here while the save was under way stays as edited, to be saved next.
+  function takeUp(result, sent) {
+    if (!result || typeof result !== 'object') return;
+    if (result.places && typeof result.places === 'object') places = { ...result.places };
+    let changed = false;
+    if (result.values && typeof result.values === 'object') {
+      for (const [key, value] of Object.entries(result.values)) {
+        if (!allowed.has(key) || typeof value !== 'string') continue;
+        acknowledged[key] = value;
+        if (values[key] === sent[key] && values[key] !== value) {
+          values[key] = value;
+          fieldSizes.delete(key);
+          changed = true;
+        }
+      }
+    }
+    if (changed) editor?.external?.();
+    const notices = Array.isArray(result.notices) ? result.notices.filter(x => typeof x === 'string') : [];
+    if (notices.length) editor?.notice(notices.join(' '), Math.min(15000, 5000 + notices.join(' ').length * 40));
+  }
+
+  function sync() {
+    syncWanted = true;
+    clearTimeout(timer);
+    timer = setTimeout(() => write().catch(() => {}), 0);
   }
 
   function set(key, value) {
@@ -113,18 +144,55 @@
     return task;
   }
 
-  function openFiles() { return trackImport(async () => {
-    try {
-      const files = await request({ type: 'open' });
-      if (!files?.length) return;
-      const decoded = files.map(file => new File([
+  // Files read by the host: a text file carries the id it is edited under, where it lies.
+  async function importOpened(files) {
+    if (!files?.length) return;
+    const decoded = files.map(file => {
+      const result = new File([
         Uint8Array.from(atob(file.data), c => c.charCodeAt(0)),
-      ], file.name, { type: file.type, lastModified: file.modified }));
-      await editor.importFiles(decoded);
-    } catch (failure) {
+      ], file.name, { type: file.type, lastModified: file.modified });
+      if (typeof file.id === 'string') result.typelightId = file.id;
+      return result;
+    });
+    await editor.importFiles(decoded);
+  }
+
+  function openFiles() { return trackImport(async () => {
+    try { await importOpened(await request({ type: 'open' })); }
+    catch (failure) {
       editor?.notice('Could not open file: ' + (failure?.message || String(failure)));
     }
   }); }
+
+  // Dropped files are opened where they lie when the host can say where that is.
+  function importFiles(files) { return trackImport(async () => {
+    const paths = host.pathForFile ? files.map(file => host.pathForFile(file)) : [];
+    if (paths.length && paths.every(Boolean)) {
+      try { await importOpened(await request({ type: 'open-paths', paths })); return; }
+      catch (failure) {
+        editor?.notice('Could not open file: ' + (failure?.message || String(failure)));
+        return;
+      }
+    }
+    await editor?.importFiles(files);
+  }); }
+
+  // Cmd/Ctrl+S: everything is saved already, or is now; says in which file.
+  async function saveNow(show = true) {
+    if (!editor) throw new Error('The editor is not ready yet.');
+    if (imports.size) await Promise.all([...imports]);
+    editor.persist();
+    try {
+      await write();
+      if (!show) return true;
+      const where = await request({ type: 'where' }).catch(() => null);
+      editor.notice(where?.file ? `Saved in “${where.file}”.` : 'Saved.');
+      return true;
+    } catch (failure) {
+      if (show) editor.notice('Not saved — ' + (failure?.message || String(failure)), 8000);
+      throw failure;
+    }
+  }
 
   async function download(name, content, type) {
     try {
@@ -155,7 +223,14 @@
     },
     unlock: () => editor?.lock?.(false),
     openFiles,
-    importFiles: files => trackImport(() => editor?.importFiles(files)),
+    importFiles,
+    saveNow,
+    sync,
+    placeOf: id => typeof id === 'string' && Object.hasOwn(places, id) ? places[id] : '',
+    revealFolder: () => request({ type: 'reveal-folder' }).catch(failure => {
+      editor?.notice('Could not show the folder: ' + (failure?.message || String(failure)));
+    }),
+    notice: text => editor?.notice(text, 6000),
     recover: backup => editor?.recover(backup),
     historyList: () => request({ type: 'history-list' }),
     historyContents: id => request({ type: 'history-contents', id }),
@@ -181,7 +256,8 @@
       });
       observer.observe(document.getElementById('room'), { attributes: true, attributeFilter: ['class'] });
       observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-      request({ type: 'ready' }).catch(() => {});
+      request({ type: 'ready' }).then(result => takeUp(result, values)).catch(() => {});
+      host.onChanged?.(sync);
       report();
     },
   });

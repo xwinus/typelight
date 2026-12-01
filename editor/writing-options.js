@@ -18,7 +18,7 @@
     return title;
   }
 
-  function install({ state, savePreferences, applyVolume, rename, focusWriting }) {
+  function install({ state, savePreferences, applyVolume, rename, focusWriting, desktop = false }) {
     const help = document.getElementById('readingHelp');
     const section = document.createElement('section');
     section.className = 'writing-options';
@@ -42,7 +42,9 @@
       <p id="currentTextName" class="current-text-name"></p>
       <button type="button" id="renameCurrentText">Rename current text…</button>
       <p>Press F2 while writing to rename the current text.</p>
-      <p>Opening a file imports a copy into your library; editing leaves the original file unchanged. Export text saves a copy to the location you choose.</p>`;
+      <p>${desktop
+        ? 'Its name is the name of its file. Opening a file edits it where it lies: your changes are saved into that file. Save a copy… writes a separate copy wherever you choose.'
+        : 'Opening a file brings a copy into this browser; the original file is not changed. Export text… downloads a copy.'}</p>`;
     section.after(current);
 
     const dialog = document.createElement('dialog');

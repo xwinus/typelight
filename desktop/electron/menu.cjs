@@ -1,5 +1,8 @@
 const { Menu } = require('electron');
 
+const REVEAL = { darwin: 'Show Current Text in Finder', win32: 'Show Current Text in Explorer' }[process.platform] ||
+  'Show Current Text in Folder';
+
 function installMenu(command) {
   const item = (label, action, accelerator) => ({ label, accelerator, click: () => command(action) });
   const separator = { type: 'separator' };
@@ -7,10 +10,13 @@ function installMenu(command) {
     ...(process.platform === 'darwin' ? [{ role: 'appMenu' }] : []),
     { label: 'File', submenu: [
       item('New Text', 'bNew', 'CmdOrCtrl+N'), item('Open…', 'bOpen', 'CmdOrCtrl+O'),
-      item('Rename Current Text…', 'renameCurrent', 'CmdOrCtrl+Shift+N'),
-      item('Export Text…', 'bSave', 'CmdOrCtrl+S'), item('Back Up Library…', 'bBackup', 'CmdOrCtrl+Shift+S'),
+      item('Rename Current Text…', 'renameCurrent', 'CmdOrCtrl+Shift+N'), separator,
+      item('Save', 'saveNow', 'CmdOrCtrl+S'), item('Save a Copy…', 'bSave', 'CmdOrCtrl+Shift+S'),
+      separator, item(REVEAL, 'revealText'), item('Show Texts Folder', 'revealFolder'),
+      item('Move Current Text into Texts Folder', 'adopt'), item('Choose Texts Folder…', 'chooseFolder'),
       separator, item('Version History…', 'history'),
       item('Show Automatic Backups', 'backups'), item('Recover from Snapshot…', 'restore'),
+      item('Back Up Library…', 'bBackup'),
       separator, item('Print…', 'print', 'CmdOrCtrl+P'), separator,
       { role: process.platform === 'darwin' ? 'close' : 'quit' },
     ] },

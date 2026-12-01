@@ -241,3 +241,14 @@ test('showBackups reports shell failures instead of claiming the folder opened',
   const h = harness(t, { shellError: 'No file manager available' });
   await assert.rejects(h.files.showBackups(new LibraryStore(h.directory)), /No file manager available/);
 });
+
+test('dropped paths keep their location and a dropped folder is refused', t => {
+  const h = harness(t);
+  const file = path.join(h.directory, 'Dopis.txt');
+  fs.writeFileSync(file, 'Text');
+  const [opened] = h.files.readPaths([file]);
+  assert.equal(opened.path, file);
+  assert.equal(Buffer.from(opened.data, 'base64').toString(), 'Text');
+  assert.throws(() => h.files.readPaths([h.directory]), /is not a file/);
+  assert.throws(() => h.files.readPaths([path.join(h.directory, 'missing.txt')]), /ENOENT/);
+});

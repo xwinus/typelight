@@ -23,6 +23,16 @@ One Electron application targets macOS, Windows, and Linux, with a hidden title
 bar, translucent controls, system file dialogs, and automatic local backups.
 The macOS appearance does not require a separately maintained AppKit version.
 
+In the desktop app the drawer is a folder: every text is a plain `.txt` file in
+`Documents/Typelight` (File → Choose Texts Folder… picks another), saved as you
+write and named after the text, or after its first line until it is given a
+name. Files added, changed, renamed, or deleted there by other applications show
+up in the drawer. Opening a file from elsewhere edits it where it lies, in its
+own encoding and line endings. Cmd/Ctrl+S saves and says in which file;
+Cmd/Ctrl+Shift+S saves a separate copy. A text thrown on the floor has its file
+moved to the system Trash. If a file changes outside Typelight while its text is
+being written, both versions are kept as separate files.
+
 Run `npm ci` followed by `npm start` for development. Build installers on the
 target system with `npm run build:mac`, `npm run build:win`, or
 `npm run build:linux`. On macOS, `./install.sh` needs no parameters: it builds,
@@ -136,11 +146,12 @@ offer it can install it as an app.
 - On the web, everything is saved in the browser's local storage as you type, on this
   device only. If the browser will not keep it (its storage is full, or
   switched off for the site), "Not saved in this browser" says so beside the
-  word count. "Export text…" (or Cmd/Ctrl+S) downloads the text in the machine
-  as a plain text file, all its pages in one, named after the text if it has
-  been given a name. Desktop autosave uses the application's local library.
-  Export saves a copy; it does not establish a link to a file for future edits.
-- "Open file" (or Cmd/Ctrl+O, or dropping files on the page) imports copies of text files.
+  word count. Cmd/Ctrl+S says whether it is saved. "Export text…" (or
+  Cmd/Ctrl+Shift+S) downloads the text in the machine as a plain text file, all
+  its pages in one, named after the text if it has been given a name. The
+  download is a copy; it does not establish a link to a file for future edits.
+  (The desktop app keeps texts as files instead: see above.)
+- On the web, "Open file" (or Cmd/Ctrl+O, or dropping files on the page) imports copies of text files.
   One file goes into the machine, and the text that was there is put away in
   the drawer; several go into the drawer, on top of the pile. A text takes its
   name from the file. Editing the imported text leaves the original file unchanged.

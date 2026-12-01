@@ -73,10 +73,12 @@ Required before a paid beta. Local-only storage remains the initial model.
   keep the website and demo deployable as static assets.
 - [ ] Implement desktop document persistence that survives application restarts
   and does not depend on browser site storage.
-- [ ] Verify Open imports a separate library copy and Export Text writes a copy
-  to the chosen location, with explicit handling of canceled dialogs, read
-  failures, and write failures. Editing an imported text must leave its source
-  file unchanged; autosave persists the library.
+- [ ] Verify texts as files by hand on each platform: the texts folder, Open
+  editing a file where it lies, Save a Copy writing a separate copy, renaming in
+  both directions, changes from other applications and sync services (iCloud,
+  Dropbox, OneDrive), conflict copies, the Trash, and canceled dialogs, read
+  failures, and write failures. Automated coverage: `tests/text-folder.test.cjs`,
+  `tests/text-files.test.cjs`, and the Electron smoke test.
 - [ ] Protect saved documents from interrupted writes; retain a recoverable
   previous state and test forced termination during saving.
 - [ ] Save automatic backup snapshots outside the primary document store and

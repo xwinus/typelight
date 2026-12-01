@@ -184,7 +184,7 @@ async function checkAccessibility(window, runtime, watchErrors) {
   win.webContents.sendInputEvent({type:'mouseMove',x:Math.round(button.x),y:Math.round(button.y)});
   await pause(80);
   const tip=await evaluate(`(() => {const t=document.getElementById('toolHelp'),r=t.getBoundingClientRect();return {hidden:t.hidden,text:t.textContent,x:r.x+r.width/2,y:r.y+r.height/2};})()`);
-  assert.equal(tip.hidden,false); assert.match(tip.text,/Export/);
+  assert.equal(tip.hidden,false); assert.match(tip.text,/separate copy/);
   win.webContents.sendInputEvent({type:'mouseMove',x:Math.round(tip.x),y:Math.round(tip.y)});
   await pause(250);
   assert.equal(await evaluate("document.getElementById('toolHelp').hidden"),false,'Tooltip remains while hovered');
@@ -203,7 +203,7 @@ async function checkAccessibility(window, runtime, watchErrors) {
   assert.match(await evaluate("document.getElementById('saveAlert').textContent"),/Review disk error/);
   await announcement({saving:false,error:''});
   assert.equal(await evaluate("document.getElementById('saveRecovery').textContent"),'Your writing is saved again.');
-  assert.match(await evaluate("document.getElementById('bSave').getAttribute('aria-label')"),/Export text/);
+  assert.match(await evaluate("document.getElementById('bSave').getAttribute('aria-label')"),/Save a copy/);
 }
 
 module.exports = { checkAccessibility };

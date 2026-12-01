@@ -50,8 +50,10 @@ async function checkToolbarStability(window, command) {
   assert.equal(countState.title, librarySummary, 'The full count remains available on hover');
   assert.deepEqual(await bounds(), baseline, 'Opening Drawer must not move controls or resize the panel');
   assert.deepEqual(await visibleTools(), tools, 'Opening Drawer cannot hide or replace primary actions');
-  assert.equal(await evaluate(`Boolean(document.querySelector('#drawer .drawer-actions #bBackup:not([hidden])'))`), true,
-    'Library backup belongs to the drawer, separate from current-text export');
+  assert.equal(await evaluate(`Boolean(document.querySelector('#drawer .drawer-actions #bFolder:not([hidden])'))`), true,
+    'The drawer header opens the texts folder, separate from current-text export');
+  assert.equal(await evaluate(`document.getElementById('bBackup').offsetParent === null`), true,
+    'The portable library backup stays in the File menu, out of the drawer header');
   assert.equal(await evaluate(`(() => {
     const header = document.querySelector('.drawer-actions').getBoundingClientRect();
     const well = document.getElementById('well').getBoundingClientRect();

@@ -70,7 +70,9 @@
           <dt>Rename</dt><dd>F2 on a saved text, or click its name slip.</dd>
           <dt>Move to the floor / reorder</dt><dd>Delete / Alt+Up or Alt+Down. A crumpled text can be restored from the floor.</dd>
           <dt>Return to writing</dt><dd>Escape</dd></dl>
-        <p>${demo ? 'This demo does not save your drafts.' : desktop ? 'Your drafts save automatically on this device.' : 'Your drafts save automatically in this browser.'} Export text… creates a separate .txt file; Back up library exports all your drafts.</p>
+        <p>${demo ? 'This demo does not save your drafts.' : desktop
+          ? 'Every text is a file in your texts folder, saved as you write; the drawer shows that folder. Save a copy… writes a separate file elsewhere.'
+          : 'Your drafts save automatically in this browser only. Export text… downloads a .txt copy; Back up in the drawer downloads them all.'}</p>
       </section>`;
     document.body.append(button, dialog);
     let returnFocus = null, zooming = Promise.resolve();

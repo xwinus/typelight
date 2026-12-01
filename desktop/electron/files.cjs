@@ -17,9 +17,18 @@ async function openFiles(window) {
     filters: [{ name: 'Texts and backups', extensions: ['txt', 'md', 'json'] },
       { name: 'All files', extensions: ['*'] }] });
   if (result.canceled) return [];
-  return result.filePaths.map(file => ({ name: path.basename(file),
-    data: readLimited(file, limitFor({ name: file })).toString('base64'), modified: fs.statSync(file).mtimeMs,
-    type: isBackup({ name: file }) ? 'application/json' : 'text/plain' }));
+  return readPaths(result.filePaths);
+}
+
+// Files to open, chosen in the dialog or dropped on the window. Each keeps its path, so that
+// a text file is edited where it lies.
+function readPaths(paths) {
+  return paths.map(file => {
+    if (!fs.statSync(file).isFile()) throw new Error(`${path.basename(file)} is not a file.`);
+    return { name: path.basename(file), path: file,
+      data: readLimited(file, limitFor({ name: file })).toString('base64'), modified: fs.statSync(file).mtimeMs,
+      type: isBackup({ name: file }) ? 'application/json' : 'text/plain' };
+  });
 }
 
 async function exportFile(window, message) {
@@ -63,4 +72,4 @@ async function printDocument(window) {
   }
 }
 
-module.exports = { openFiles, exportFile, recoverSnapshot, showBackups, printDocument };
+module.exports = { readPaths, openFiles, exportFile, recoverSnapshot, showBackups, printDocument };

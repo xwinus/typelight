@@ -767,8 +767,8 @@
       <button type="button" id="bRead" data-key="r" title="Even reading light: the whole sheet lit evenly, with crisp ink"></button>
       <button type="button" id="bSound" data-key="o" title="Typewriter sounds"></button>
       <button type="button" id="bFind" data-key="i" title="Find a word in this text, and the texts in the drawer that have it" aria-controls="find">Find</button>
-      <button type="button" id="bOpen" data-key="f" title="Open a text file, or a backup; files can also be dropped on the page">Open file</button>
-      <button type="button" id="bSave" data-key="s" title="Export a separate copy of this text as a .txt file">Export text…</button>
+      <button type="button" id="bOpen" data-key="f" title="Open a copy of a text file, or a backup; files can also be dropped on the page">Open file</button>
+      <button type="button" id="bSave" data-key="s" title="Download a copy of this text as a .txt file">Export text…</button>
       <button type="button" id="bNew" data-key="n" title="Put this text away in the drawer and start another on a blank sheet">New text</button>
     </nav>
   </footer>
@@ -1985,7 +1985,7 @@ ta.addEventListener('keydown', e => {
   snd.ensure();
   const k = e.key, mod = e.metaKey || e.ctrlKey;
   if (mod && !e.altKey && k === ']') { e.preventDefault(); insert('    '); return; }
-  if (mod && (k === 's' || k === 'S')) { e.preventDefault(); saveFile(); return; }
+  if (mod && (k === 's' || k === 'S')) { e.preventDefault(); saveShortcut(e); return; }
   // undo and redo, kept by the page (see "Undo"): Cmd+Z and Cmd+Shift+Z on a Mac; Ctrl+Z, and Ctrl+Y or Ctrl+Shift+Z elsewhere
   if ((MAC ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey) && !e.altKey && !composing) {
     const z = k === 'z' || k === 'Z', y = !MAC && (k === 'y' || k === 'Y');
@@ -2017,6 +2017,11 @@ document.addEventListener('keydown', e => {
       const target = drawer.open ? $('pile').querySelector('.leaf') : spread.open ? $('spreadFloor').querySelector('.here') : ta;
       target?.focus({ preventScroll: true });
     } else $('bDrawer').focus({ preventScroll: true });
+    return;
+  }
+  if ((MAC ? e.metaKey : e.ctrlKey) && !e.altKey && (e.key === 's' || e.key === 'S')) {
+    e.preventDefault();                     // (not the browser's own Save)
+    if (!e.repeat) saveShortcut(e);
     return;
   }
   if ((MAC ? e.metaKey : e.ctrlKey) && !e.altKey && !e.shiftKey && (e.key === 'o' || e.key === 'O')) {
@@ -2970,6 +2975,8 @@ void main() { gl_FragColor = vec4(0., 0., 0., uDark * smoothstep(1., .15, length
 const drawer = (() => {
   const el = $('drawer'), well = $('well'), pile = $('pile'), binEl = $('bin'), btn = $('bDrawer'), hint = $('hint');
   const BIN_MAX = 5, BIN_DAYS = 30;           // balls of paper kept on the floor, and for how long
+  // On the desktop a thrown-away text's file is in the system Trash already: the floor only lets it go.
+  const GOES = desktop ? 'leaves the floor' : 'goes for good';
   const coarse = matchMedia('(pointer: coarse)').matches;
   let open = false;
   let sheets = [], bin = [];                  // {id, text, at, title?}, top of the pile first; in the bin also {gone, side, fx, fy}
@@ -2998,7 +3005,8 @@ const drawer = (() => {
     return c.n;
   }
   const noteOf = sh => day(sh.at) + ', ' + words(wordsOf(sh).toLocaleString('en-US')) +
-    (sheetsOf(sh) > 1 ? ', ' + sheetsOf(sh) + ' pages' : '');
+    (sheetsOf(sh) > 1 ? ', ' + sheetsOf(sh) + ' pages' : '') +
+    (desktop?.placeOf?.(sh.id) ? ', in ' + desktop.placeOf(sh.id) : '');
   // what the renderer of crumpled paper wants to know about a sheet
   const paperOf = sh => ({ id: sh.id, seed: seedOf(sh.id), text: sh.text, note: noteOf(sh) });
   const dayFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
@@ -3054,10 +3062,10 @@ const drawer = (() => {
     if (!bin.length) return '';
     const b = bin.reduce((a, x) => goesAt(x) < goesAt(a) ? x : a);
     if (goesAt(b) - Date.now() > 3 * 864e5) return '';
-    return `${opening(b)}, on the floor, goes for good ${inDays(goesAt(b))}.`;
+    return `${opening(b)}, on the floor, ${GOES} ${inDays(goesAt(b))}.`;
   }
   function peekAt(b) {
-    peek = b ? `${opening(b)}, thrown away on ${day(b.gone)}; goes for good ${inDays(goesAt(b))}.` : '';
+    peek = b ? `${opening(b)}, thrown away on ${day(b.gone)}; ${GOES} ${inDays(goesAt(b))}.` : '';
     paintHint();
   }
   function say(msg, ms = 5000) {
@@ -3151,8 +3159,8 @@ const drawer = (() => {
       const s = document.createElement('button');
       s.type = 'button';
       s.className = 'sweep' + (Date.now() < sure ? ' sure' : '');
-      s.textContent = Date.now() < sure ? 'Gone for good? Click again' : 'Sweep the floor';
-      s.title = 'Throw away every ball of paper on the floor for good';
+      s.textContent = Date.now() < sure ? (desktop ? 'Sweep them all up? Click again' : 'Gone for good? Click again') : 'Sweep the floor';
+      s.title = desktop ? 'Sweep up every ball of paper; their files stay in the system Trash' : 'Throw away every ball of paper on the floor for good';
       // above the floor beside the drawer; at the end of the row of balls on a narrow screen
       const room = Math.min(S.dl, S.vw - S.dl - S.dw) >= 110;
       if (room) { s.style.left = (S.dl >= 110 ? 4 : S.dl + S.dw + 4) + 'px'; s.style.top = (S.vh - S.drop + 2) + 'px'; }
@@ -3406,7 +3414,7 @@ const drawer = (() => {
     well.scrollTop = top;
     settle();
     say((coarse ? 'Thrown away. Tap the ball of paper to smooth it out again.' : 'Thrown away. Click the ball of paper to smooth it out again.') +
-      (lost.length ? ` The floor was full: ${opening(lost[0])} is gone for good.` : ''), lost.length ? 9000 : 5000);
+      (lost.length ? ` The floor was full: ${opening(lost[0])} ${desktop ? 'was swept up.' : 'is gone for good.'}` : ''), lost.length ? 9000 : 5000);
     snd.crumple();
     if (!shown) return;
     paperFx.crumple(paperOf(sh), from, hand, to, sp.size, ball.spin).then(() => { flying.delete(sh.id); arrange(); });
@@ -3561,7 +3569,7 @@ const drawer = (() => {
     save();
     arrange();
     snd.crumple(.3);
-    say(`Swept up: ${n === 1 ? 'one ball' : n + ' balls'} of paper, gone for good.`, 5000);
+    say(`Swept up: ${n === 1 ? 'one ball' : n + ' balls'} of paper${desktop ? '' : ', gone for good'}.`, 5000);
   }
   btn.addEventListener('click', () => set(!open));
   $('desk').addEventListener('click', () => { if (!dragged) set(false); });
@@ -3610,8 +3618,8 @@ const drawer = (() => {
     }
     if (machine && all.length === 1) {
       const x = all[0];
-      if (!copy && keyOf(x) === keyOf(S)) { tell('That text is in the machine already.'); return; }
-      let sh = !copy && sheets.find(y => keyOf(y) === keyOf(x));
+      if (!copy && (x.id && x.id === S.documentId || keyOf(x) === keyOf(S))) { tell('That text is in the machine already.'); return; }
+      let sh = !copy && (sheets.find(y => x.id && y.id === x.id) || sheets.find(y => keyOf(y) === keyOf(x)));
       const existing = Boolean(sh);
       if (!sh) sh = make(x);
       const putAway = S.text.trim() !== '' || Boolean(S.title);
@@ -3628,7 +3636,7 @@ const drawer = (() => {
     const add = [];
     for (const x of all) {
       const key = keyOf(x);
-      if (!copy && here.has(key)) continue;
+      if (!copy && (here.has(key) || x.id && (x.id === S.documentId || sheets.some(y => y.id === x.id)))) continue;
       here.add(key);
       add.push(make(x));
     }
@@ -4056,7 +4064,7 @@ window.addEventListener('storage', e => {
   // A cursor move in another tab must not discard this tab's pending writing.
   if (e.key === null || e.key === TEXT_KEY || e.key === AT_KEY || e.key === TITLE_KEY || e.key === PILE_KEY) behind = true;
 });
-function catchUp() {
+function catchUp(said = 'Brought up to date from another tab') {
   if (!behind) return;
   behind = false;
   clearTimeout(saveTimer);
@@ -4072,11 +4080,11 @@ function catchUp() {
   drawer.reload();
   paintCount();
   spread.sync();
-  countEl.textContent = 'Brought up to date from another tab';
+  countEl.textContent = said;
   saveTimer = setTimeout(persist, 2600);    // ... and then the word count is back
 }
 // (before anything else the key or the click would do)
-for (const type of ['pointerdown', 'keydown', 'focus']) window.addEventListener(type, catchUp, true);
+for (const type of ['pointerdown', 'keydown', 'focus']) window.addEventListener(type, () => catchUp(), true);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) catchUp(); });
 // How much there is; or, with the paper rolled back in a longer text, which page is at the head.
 function paintCount() {
@@ -4151,7 +4159,7 @@ function label(b, text) {
 function keyed(b, title) {
   const k = MENU_MOD + '+' + b.dataset.key.toUpperCase();
   // (the desktop app's menu also has Cmd/Ctrl+Shift+R; in a browser that reloads the page)
-  const also = { bSave: 'S', bOpen: 'O', ...(desktop ? { bRead: MAC ? '⇧R' : 'Shift+R' } : {}) }[b.id];
+  const also = { bSave: MAC ? '⇧S' : 'Shift+S', bOpen: 'O', ...(desktop ? { bRead: MAC ? '⇧R' : 'Shift+R' } : {}) }[b.id];
   return title.replace(/\.$/, '') + ' (' + (also ? (MAC ? '⌘' : 'Ctrl+') + also + ' or ' : '') + k + ')';
 }
 // The item a key press asks for, if it is one of these.
@@ -4178,6 +4186,15 @@ function saveFile() {
   persist();
   download(fileName('.txt'), S.text, 'text/plain;charset=utf-8');
 }
+// Cmd/Ctrl+S saves, as it does everywhere; everything is saved as it is written anyway, so
+// it only says where. With Shift, a copy is saved elsewhere (downloaded, in a browser).
+function saveShortcut(e) {
+  if (e.shiftKey) { saveFile(); return; }
+  if (desktop) { desktop.saveNow().catch(() => {}); return; }
+  if (DEMO) { flash('This demo does not save. Export text… downloads a copy.', 5000); return; }
+  persist();
+  flash(unsaved.size ? 'Not saved: this browser would not store it. Export text… downloads a copy.' : 'Saved in this browser.', unsaved.size ? 6000 : 2600);
+}
 // The file a text is saved to is named after the text, if it has been given a name.
 function fileName(ext) {
   const name = S.title.replace(/[\u0000-\u001f\u007f/\\:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').replace(/^[ .]+|[ .]+$/g, '').slice(0, 100);
@@ -4194,6 +4211,12 @@ function download(name, content, type) {
   a.href = url; a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+// On the desktop a text is a file already: Open edits a file where it lies, and the copy is a copy.
+if (desktop) {
+  $('bSave').textContent = 'Save a copy…';
+  $('bSave').title = 'Save a separate copy of this text somewhere else, as a .txt file';
+  $('bOpen').title = 'Open a text file to edit it where it lies, or a backup; files can also be dropped on the window';
 }
 for (const b of hud.querySelectorAll('nav button')) {
   b.addEventListener('pointerdown', e => e.preventDefault());   // typing focus stays on the paper
@@ -4312,7 +4335,7 @@ readPrefs();
 const accessibility = TypelightAccessibility.install({ state: S, save: savePrefs, measure, desktop, demo: DEMO,
   focusWriting: () => ta.focus({ preventScroll: true }), changed: paintReading,
   opened: () => writingOptions.refresh() });
-const writingOptions = TypelightWritingOptions.install({ state: S, savePreferences: savePrefs,
+const writingOptions = TypelightWritingOptions.install({ state: S, savePreferences: savePrefs, desktop: Boolean(desktop),
   applyVolume: paintPrefs, focusWriting: () => ta.focus({ preventScroll: true }),
   rename(title) {
     if (desktop && !desktop.canStore({ [TITLE_KEY]: title })) throw new Error('The library is full. Export and remove some texts before renaming.');
@@ -4415,6 +4438,8 @@ if (desktop) desktop.attach({
     return { restored: true };
   },
   notice: flash,
+  // The texts folder changed outside: what the host has stored is taken up at once.
+  external() { behind = true; catchUp('Brought up to date from your texts folder'); },
   preparePrint() { const old = $('print'); if (old) old.remove(); printSheets(); },
   finishPrint() { const old = $('print'); if (old) old.remove(); },
   command(action) {

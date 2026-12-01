@@ -13,10 +13,19 @@
   actions.className = 'drawer-actions';
   const heading = document.createElement('span');
   heading.textContent = 'Your texts';
+  // The drawer is the texts folder: its header opens it. The portable backup stays in the
+  // File menu, out of sight here.
+  const folder = document.createElement('button');
+  folder.type = 'button';
+  folder.id = 'bFolder';
+  folder.textContent = { darwin: 'Show in Finder', win32: 'Show in Explorer' }[window.typelightHost.platform] || 'Open folder';
+  folder.setAttribute('aria-label', folder.textContent + ': the folder that holds your texts');
+  folder.addEventListener?.('click', () => window.typelightDesktop.revealFolder());
   const backup = document.getElementById('bBackup');
-  backup.textContent = 'Back up library';
-  backup.setAttribute('aria-label', 'Back up library');
-  actions.append(heading, backup);
+  const kept = document.createElement('span');
+  kept.hidden = true;
+  kept.append(backup);
+  actions.append(heading, folder, kept);
   document.getElementById('drawer').prepend(actions);
   const nav = document.getElementById('hud').querySelector('nav');
   for (const id of ['bDrawer', 'bPages', 'bNew', 'bOpen', 'bSave', 'bFind', 'bLamp', 'bRead', 'bSound']) {
@@ -41,7 +50,7 @@
     if (heading.textContent !== summary) heading.textContent = summary;
     const text = detail.error ? 'Not saved — export a copy' : detail.saving ? 'Saving…' : 'Saved on this device';
     const error = String(Boolean(detail.error));
-    const title = detail.error || 'Your writing stays on this device.';
+    const title = detail.error || 'Every text is a file in your texts folder, saved as you write.';
     if (status.textContent !== text) status.textContent = text;
     if (status.getAttribute('aria-label') !== text) status.setAttribute('aria-label', text);
     if (status.dataset.error !== error) status.dataset.error = error;

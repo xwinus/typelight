@@ -209,6 +209,11 @@ async function run() {
     'Keyboard input did not reach the editor');
   await waitFor(() => runtime.library.values['typelight.text'] === seedText + 'a',
     'The typed text did not autosave');
+  const textsFolder = path.join(directory, 'Texts');
+  assert.equal(fs.readFileSync(path.join(textsFolder, 'Native migration fixture.txt'), 'utf8'), seedText + 'a',
+    'The text in the machine must be saved as a plain file named after it');
+  assert.equal(fs.readFileSync(path.join(textsFolder, 'Rename fixture.txt'), 'utf8'), 'A saved text in the drawer.',
+    'Drawer texts must become plain files on first launch');
   const starts = await evaluate('window.__soundStarts');
   assert.ok(starts.some(source => source.length > 0 && source.state === 'running'),
     'Typing must start a decoded sound on a running AudioContext');
@@ -250,6 +255,8 @@ async function run() {
   const renamed = JSON.parse(fs.readFileSync(path.join(directory, 'library.json'), 'utf8'));
   assert.equal(JSON.parse(renamed.values['typelight.drawer']).pile[0].title, 'Renamed on close',
     'Closing must commit the focused drawer name before persisting');
+  assert.deepEqual(fs.readdirSync(textsFolder).filter(name => !name.startsWith('.')).sort(),
+    ['Native migration fixture.txt', 'Renamed on close.txt'], 'Renaming a text renames its file');
 
   app.emit('activate');
   const toolsWindow = runtime.getWindow();
@@ -270,6 +277,16 @@ async function run() {
   dialog.showSaveDialog = async () => { backupDialogs++; return { canceled: true }; };
   await toolsWindow.webContents.executeJavaScript('document.getElementById("bBackup").click()');
   await waitFor(() => backupDialogs === 1, 'The drawer backup action did not open the export dialog');
+  fs.writeFileSync(path.join(textsFolder, 'Renamed on close.txt'), 'Edited in another application.');
+  fs.writeFileSync(path.join(textsFolder, 'Arrived.txt'), 'Put into the folder outside Typelight.');
+  runtime.texts.markStale();
+  toolsWindow.webContents.send('typelight:changed');
+  await waitFor(() => toolsWindow.webContents.executeJavaScript(`(() => {
+    const pile = JSON.parse(window.typelightDesktop.get('typelight.drawer')).pile;
+    return pile.some(item => item.text === 'Edited in another application.') &&
+      pile.some(item => item.title === 'Arrived') &&
+      [...document.querySelectorAll('.leaf')].some(leaf => leaf.textContent.includes('Put into the folder'));
+  })()`), 'Changes in the texts folder must reach the open drawer');
   await runtime.command('bNew');
   assert.equal(await toolsWindow.webContents.executeJavaScript('document.getElementById("ta").value'), '',
     'New Text must work directly from the drawer');
@@ -279,7 +296,7 @@ async function run() {
   await checkAccessibility(toolsWindow, runtime, watchErrors);
   assert.deepEqual(layoutIssues, [], 'Desktop layout regressions');
   assert.deepEqual(pageErrors, [], 'Unexpected renderer errors');
-  console.log('Electron smoke: native migration, renderer isolation, 42 FLAC samples, playback, ' +
+  console.log('Electron smoke: native migration, texts as files, folder changes, renderer isolation, 42 FLAC samples, playback, ' +
     'missing/forbidden assets, typing, autosave, undo/redo, close flush, reopen, focused rename, ' +
     '1180/900px editor/drawer layouts, selection, clipboard, composition, accessible navigation, ' +
     'modal help, reading contrast, 200% zoom, metal rendering and context recovery, ' +

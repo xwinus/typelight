@@ -44,8 +44,12 @@ test('saved state keeps an accessible description beside the word count', () => 
   assert.equal(ui.document.title, 'My text — Typelight');
   assert.equal(ui.document.getElementById('count').title, '999 texts · 999,999 words');
   assert.equal(ui.document.getElementById('drawer').actions.children[0].textContent, '999 texts · 999,999 words');
-  assert.equal(ui.document.getElementById('drawer').actions.children[1], ui.document.getElementById('bBackup'));
-  assert.equal(ui.document.getElementById('bBackup')['aria-label'], 'Back up library');
+  const [, folder, kept] = ui.document.getElementById('drawer').actions.children;
+  assert.equal(folder.textContent, 'Show in Finder');
+  assert.equal(folder.id, 'bFolder');
+  assert.match(folder['aria-label'], /folder that holds your texts/);
+  assert.equal(kept.hidden, true);
+  assert.equal(kept.children[0], ui.document.getElementById('bBackup'));
   assert.deepEqual(ui.document.getElementById('hud').querySelector('nav').children.map(b => b.id),
     ['bDrawer', 'bPages', 'bNew', 'bOpen', 'bSave', 'bFind', 'bLamp', 'bRead', 'bSound']);
 });

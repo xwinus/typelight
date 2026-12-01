@@ -6,8 +6,8 @@ const vm = require('node:vm');
 const source = readFileSync('desktop/web/bridge.js', 'utf8');
 
 function harness(t, { seed = {}, send = async () => true, electron = false, importFiles, restoreCopy,
-  saveChanges = false, encoder = TextEncoder } = {}) {
-  const calls = [], notices = [], imported = [], locks = [], timers = new Set();
+  saveChanges = false, encoder = TextEncoder, hostExtras = {} } = {}) {
+  const calls = [], notices = [], imported = [], locks = [], timers = new Set(), externals = [];
   const context = {
     window: { __typelightSeed: seed, webkit: { messageHandlers: { typelight: {
       postMessage(message) { calls.push(message); return send(message); },
@@ -23,7 +23,8 @@ function harness(t, { seed = {}, send = async () => true, electron = false, impo
     clearTimeout(timer) { timers.delete(timer); clearTimeout(timer); },
   };
   if (electron) {
-    context.window.typelightHost = { seed, saveChanges, postMessage: context.window.webkit.messageHandlers.typelight.postMessage };
+    context.window.typelightHost = { seed, saveChanges, postMessage: context.window.webkit.messageHandlers.typelight.postMessage,
+      ...hostExtras };
     delete context.window.webkit;
     delete context.window.__typelightSeed;
   }
@@ -31,8 +32,9 @@ function harness(t, { seed = {}, send = async () => true, electron = false, impo
   vm.runInNewContext(source, context);
   const bridge = context.window.typelightDesktop;
   bridge.attach({ persist() {}, command() {}, notice: text => notices.push(text),
+    external: () => externals.push({ text: bridge.get('typelight.text'), drawer: bridge.get('typelight.drawer') }),
     lock: value => locks.push(value), importFiles: importFiles || (files => imported.push(...files)), restoreCopy });
-  return { bridge, calls, notices, imported, locks };
+  return { bridge, calls, notices, imported, locks, externals };
 }
 
 test('saves a complete snapshot including hydrated documents and Unicode', async t => {
@@ -338,4 +340,69 @@ test('capacity checks reuse unchanged field sizes and invalidate them when pendi
   assert.equal(encoded.filter(value => value.includes(drawer)).length, 1);
   bridge.set('typelight.drawer', 'y'.repeat(50 * 1024 * 1024));
   assert.equal(bridge.canStore({ 'typelight.text': '' }), false);
+});
+
+test('texts changed in the folder are taken up while edits made meanwhile are kept and saved next', async t => {
+  let answer;
+  const { bridge, calls, externals, notices } = harness(t, { electron: true, saveChanges: true,
+    seed: { 'typelight.text': 'Mine', 'typelight.drawer': 'old drawer', 'typelight.title': 'Old' },
+    send: message => message.type === 'save-changes' && !answer
+      ? new Promise(resolve => { answer = resolve; }) : Promise.resolve(true) });
+  bridge.set('typelight.title', 'Renamed');
+  const flushed = bridge.flush();
+  await Promise.resolve();
+  bridge.set('typelight.text', 'Mine, typed during the save');
+  answer({ values: { 'typelight.text': 'Mine', 'typelight.drawer': 'drawer from disk', 'typelight.title': 'Renamed' },
+    notices: ['“Kept.txt” changed.'], places: { a: 'Desktop' } });
+  await flushed;
+  assert.equal(bridge.get('typelight.drawer'), 'drawer from disk', 'a value untouched here comes from the files');
+  assert.equal(bridge.get('typelight.text'), 'Mine, typed during the save', 'an edit made meanwhile is not lost');
+  assert.deepEqual(externals, [{ text: 'Mine, typed during the save', drawer: 'drawer from disk' }]);
+  assert.equal(bridge.placeOf('a'), 'Desktop');
+  assert.equal(bridge.placeOf('missing'), '');
+  assert.deepEqual(notices, ['“Kept.txt” changed.']);
+  const saves = calls.filter(call => call.type === 'save-changes');
+  assert.deepEqual(Object.keys(saves.at(-1).changes), ['typelight.text'], 'only the local edit is sent again');
+});
+
+test('a folder change notice from the host asks for a sync even with nothing to save', async t => {
+  let changed;
+  const { bridge, calls } = harness(t, { electron: true, saveChanges: true,
+    hostExtras: { onChanged(callback) { changed = callback; } } });
+  changed();
+  await bridge.flush();
+  assert.deepEqual(calls.filter(call => call.type === 'save-changes').map(call => Object.keys(call.changes)), [[]]);
+  await bridge.flush();
+  assert.equal(calls.filter(call => call.type === 'save-changes').length, 1, 'no repeated empty syncs');
+});
+
+test('saving now says which file holds the text, and a failure says it was not saved', async t => {
+  let fail = false;
+  const { bridge, notices } = harness(t, { electron: true, saveChanges: true, send: async message => {
+    if (message.type === 'where') return { file: 'Dopis domů.txt' };
+    if (message.type === 'save-changes' && fail) throw new Error('Disk full');
+    return true;
+  } });
+  bridge.set('typelight.text', 'Text');
+  await bridge.saveNow();
+  assert.deepEqual(notices, ['Saved in “Dopis domů.txt”.']);
+  fail = true;
+  bridge.set('typelight.text', 'More');
+  await assert.rejects(bridge.saveNow(), /Disk full/);
+  assert.match(notices.at(-1), /^Not saved — Disk full/);
+});
+
+test('dropped files with known paths are opened in place; others are imported as copies', async t => {
+  const { bridge, calls, imported } = harness(t, { electron: true, saveChanges: true,
+    hostExtras: { pathForFile: file => file.name === 'copy.txt' ? '' : '/Users/me/' + file.name },
+    send: async message => message.type === 'open-paths'
+      ? message.paths.map(file => ({ name: file.split('/').pop(), data: btoa('Text'), type: 'text/plain', id: 'id-1' }))
+      : true });
+  await bridge.importFiles([new File(['Text'], 'Dopis.txt')]);
+  assert.deepEqual(calls.find(call => call.type === 'open-paths').paths, ['/Users/me/Dopis.txt']);
+  assert.equal(imported[0].typelightId, 'id-1');
+  await bridge.importFiles([new File(['Text'], 'copy.txt')]);
+  assert.equal(calls.filter(call => call.type === 'open-paths').length, 1);
+  assert.equal(imported[1].name, 'copy.txt');
+  assert.equal(imported[1].typelightId, undefined);
 });
