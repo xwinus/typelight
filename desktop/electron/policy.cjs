@@ -1,6 +1,6 @@
 const { SNAPSHOT_ID } = require('./history.cjs');
 const path = require('node:path');
-const CHANNEL_TYPES = new Set(['ready', 'state', 'save', 'save-changes', 'sync', 'where', 'reveal-folder',
+const CHANNEL_TYPES = new Set(['ready', 'state', 'save', 'save-changes', 'sync', 'where', 'reveal-folder', 'choose-folder',
   'open', 'open-paths', 'export', 'zoom', 'history-list', 'history-contents', 'history-document']);
 
 function trustedFrame(event, window, seed = false) {

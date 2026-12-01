@@ -82,9 +82,11 @@ async function start({ dataDirectory = process.env.TYPELIGHT_DATA_DIR, show = tr
       case 'sync': return texts.sync();
       case 'where': {
         const file = texts.fileOf(texts.machineId());
-        return { file: file && path.basename(file), folder: texts.folder };
+        return { file: file && path.basename(file), folder: texts.folder, home: app.getPath('home') };
       }
       case 'reveal-folder': return revealFolder();
+      // From Settings; as from the File menu, the window reloads on the new folder.
+      case 'choose-folder': await chooseFolder(); return true;
       case 'open': return openFiles(await files.openFiles(window));
       case 'open-paths': return openFiles(files.readPaths(message.paths));
       case 'export': return files.exportFile(window, message);

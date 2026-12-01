@@ -73,22 +73,54 @@ async function checkAccessibility(window, runtime, watchErrors) {
   assert.equal(await active(), 'ta');
   assert.equal(await text(), original);
 
+  // Help only explains; the settings live in a dialog of their own.
   await focus('bHelp'); await key('Return');
   assert.equal(await evaluate("document.getElementById('readingHelp').open"), true);
   assert.equal(await active(), 'closeHelp');
-  await key('Tab'); assert.equal(await active(), 'readingMode');
-  for (let i = 0; i < 12; i++) {
-    await key('Tab');
-    assert.equal(await evaluate("Boolean(document.activeElement.closest('#readingHelp'))"), true, 'Focus stays in the modal help');
-  }
+  assert.equal(await evaluate("document.querySelectorAll('#readingHelp input, #readingHelp output').length"), 0,
+    'Help holds no settings');
+  const closeAt = await evaluate(`(() => { const close=document.getElementById('closeHelp').getBoundingClientRect(),
+    title=document.getElementById('readingHelpTitle').getBoundingClientRect(); return close.left < title.left ? 'start' : 'end'; })()`);
+  assert.equal(closeAt, process.platform === 'darwin' ? 'start' : 'end', 'Close sits where the platform puts it');
+  assert.ok(await evaluate("document.querySelectorAll('#readingHelp kbd').length") > 20, 'Shortcuts show as keys');
   await key('Escape');
   assert.equal(await evaluate("document.getElementById('readingHelp').open"), false);
   assert.equal(await active(), 'bHelp');
+
+  await focus('bSettings'); await key('Return');
+  assert.equal(await evaluate("document.getElementById('settingsDialog').open"), true);
+  assert.equal(await active(), 'closeSettings');
+  await key('Tab');
+  assert.equal(await evaluate("document.activeElement.name"), 'settingsLamp', 'The lamp comes first in Settings');
+  assert.equal(await evaluate("document.activeElement.checked"), true, 'Tab reaches the lamp level in use');
+  await key('Tab'); assert.equal(await active(), 'readingMode');
+  assert.equal(await evaluate("Boolean(document.querySelector('#settingsDialog #writingVolume'))"), true,
+    'Sound settings sit with the reading settings');
+  for (let i = 0; i < 12; i++) {
+    await key('Tab');
+    assert.equal(await evaluate("Boolean(document.activeElement.closest('#settingsDialog'))"), true, 'Focus stays in the modal settings');
+  }
+  await runtime.command('help');
+  assert.equal(await evaluate("document.getElementById('settingsDialog').open"), false, 'Help replaces open settings');
+  assert.equal(await evaluate("document.getElementById('readingHelp').open"), true);
+  await key('Escape');
+  assert.equal(await evaluate("document.getElementById('readingHelp').open"), false);
   assert.equal(await text(), original);
 
   // Help is window chrome, centred on the row of the traffic lights and as far from the right edge
-  // as they are from the left, at any interface size; nothing drags the window from under it.
+  // as they are from the left, at any interface size; nothing drags the window from under it,
+  // nor from under Settings and the text's name beside it.
   const checkHelp = async zoom => {
+    const clear = await evaluate(`['bSettings','docName'].map(id => { const r=document.getElementById(id).getBoundingClientRect();
+      const drag=document.querySelector('.window-drag').getBoundingClientRect();
+      const x=r.left+r.width/2, y=r.top+r.height/2;
+      return { id, hit:document.elementFromPoint(x,y)?.closest('button')?.id, region:getComputedStyle(document.getElementById(id)).webkitAppRegion,
+        apart: !(Math.min(r.right,drag.right)>Math.max(r.left,drag.left) && Math.min(r.bottom,drag.bottom)>Math.max(r.top,drag.top)) }; })`);
+    for (const spot of clear) {
+      assert.equal(spot.hit, spot.id, spot.id + ' is reachable in the title bar');
+      assert.equal(spot.region, 'no-drag', spot.id + ' does not drag the window');
+    }
+    assert.equal(clear[0].apart, true, 'Native drag region must not cover any part of Settings');
     const spot = await evaluate(`(() => { const r=document.getElementById('bHelp').getBoundingClientRect();
       const drag=document.querySelector('.window-drag').getBoundingClientRect();
       const x=r.left+r.width/2, y=r.top+r.height/2;
@@ -162,10 +194,12 @@ async function checkAccessibility(window, runtime, watchErrors) {
   }).every(Boolean)`);
   assert.equal(fits,true,'All tools remain available at 200% in the smallest desktop window');
   await checkHelp(2);
-  await runtime.command('help');
-  assert.equal(await evaluate(`(() => { const r=document.getElementById('readingHelp').getBoundingClientRect();
-    return r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight; })()`),true);
-  await key('Escape');
+  for (const [action, id] of [['help', 'readingHelp'], ['settings', 'settingsDialog']]) {
+    await runtime.command(action);
+    assert.equal(await evaluate(`(() => { const r=document.getElementById('${id}').getBoundingClientRect();
+      return r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight; })()`),true, id + ' fits at 200%');
+    await key('Escape');
+  }
 
   const closed = once(win,'closed'); win.close(); await closed;
   app.emit('activate'); win=runtime.getWindow(); watchErrors(win);

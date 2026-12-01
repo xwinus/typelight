@@ -67,6 +67,7 @@
     const box = el('find'), input = el('findIn'), nEl = el('findN'), more = el('findMore');
     const toggle = el('findReplaceToggle'), row = el('replaceRow'), value = el('replaceIn');
     const one = el('replaceOne'), all = el('replaceAll'), status = el('replaceStatus');
+    const prev = el('findPrev'), next = el('findNext'), foot = el('findFoot'), scope = el('replaceScope');
     let open = false, replacing = false, hits = [], cur = -1, inDrawer = 0;
     let cached = { text: null, query: null, hits: [] };
     function search() {
@@ -79,12 +80,17 @@
     function paint() {
       state.found = open && hits.length ? { hits, cur } : null;
       repaint();
-      nEl.textContent = !fold(input.value) ? '' : hits.length ? `${cur + 1} of ${hits.length}${hits.length === 20000 ? '+' : ''}` : 'Not in this text';
-      more.hidden = !fold(input.value) || !inDrawer;
-      more.textContent = `${drawer.open ? '' : 'also in '}${inDrawer === 1 ? 'one text' : inDrawer + ' texts'} in the drawer`;
+      const asked = Boolean(fold(input.value));
+      nEl.textContent = !asked ? '' : hits.length ? `${cur + 1} of ${hits.length}${hits.length === 20000 ? '+' : ''}` : 'Not in this text';
+      nEl.classList.toggle('none', asked && !hits.length);
+      prev.disabled = next.disabled = hits.length < 2;
+      more.hidden = !asked || !inDrawer;
+      more.textContent = `${drawer.open ? '' : 'Also in '}${inDrawer === 1 ? 'one text' : inDrawer + ' texts'} in the drawer`;
       more.disabled = drawer.open;
       one.disabled = all.disabled = !hits.length || drawer.open || ta.disabled;
       row.hidden = !replacing;
+      scope.hidden = !replacing;
+      foot.hidden = more.hidden && !replacing;
       toggle.setAttribute('aria-expanded', String(replacing));
     }
     const near = () => { const i = hits.findIndex(hit => hit.s >= state.caret); return i < 0 ? 0 : i; };
@@ -149,6 +155,9 @@
       replacing = !replacing; paint();
       if (replacing) value.focus({ preventScroll: true });
     });
+    prev.addEventListener('click', () => to(cur - 1));
+    next.addEventListener('click', () => to(cur + 1));
+    for (const step of [prev, next]) step.addEventListener('pointerdown', event => event.preventDefault());   // the query keeps focus
     one.addEventListener('click', () => replace(false));
     all.addEventListener('click', () => replace(true));
     el('findClose').addEventListener('click', () => close());

@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { preferences, nextZoom, documentName, saveAnnouncements } = require('../editor/accessibility.js');
+const { preferences, nextZoom, documentName, saveAnnouncements, cornerTips } = require('../editor/accessibility.js');
 const { position } = require('../editor/tooltips.js');
 const { validateMessage } = require('../desktop/electron/policy.cjs');
 
@@ -82,4 +82,26 @@ test('tooltips stay inside the viewport at top and side edges', () => {
 test('invalid tooltip geometry fails explicitly', () => {
   assert.throws(() => position({ left: NaN, top: 0, bottom: 36, width: 36 },
     { width: 100, height: 30 }, { width: 900, height: 580 }), /Invalid tooltip/);
+});
+
+test('help and settings describe different things, with the settings shortcut on the desktop', () => {
+  assert.deepEqual(cornerTips({ desktop: true, mac: true }), {
+    help: 'Keyboard shortcuts and how your texts are kept (F1)',
+    settings: 'Reading light, size, and sound (⌘,)',
+  });
+  assert.equal(cornerTips({ desktop: true, mac: false }).settings, 'Reading light, size, and sound (Ctrl+,)');
+});
+
+test('browser settings promise no shortcut the browser keeps for itself', () => {
+  for (const mac of [true, false]) {
+    const tips = cornerTips({ desktop: false, mac });
+    assert.equal(tips.settings, 'Reading light, text size, and sound');
+    assert.doesNotMatch(tips.settings, /[⌘,]\)|Ctrl/);
+    assert.notEqual(tips.help, tips.settings);
+  }
+});
+
+test('corner tips fall back to the browser wording without options', () => {
+  assert.deepEqual(cornerTips(), cornerTips({ desktop: false, mac: false }));
+  assert.deepEqual(cornerTips({}), cornerTips({ desktop: false, mac: false }));
 });

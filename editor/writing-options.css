@@ -1,10 +1,10 @@
-.writing-volume {
-  display: grid; grid-template-columns: auto minmax(80px, 1fr) 45px;
-  align-items: center; gap: 12px; margin-top: 10px;
+/* The name of the text in the machine, beside the word count; clicking it renames the text. */
+.hud .doc-name {
+  max-width: min(28ch, 34vw); margin: -8px 0; padding: 8px 6px;
+  overflow: hidden; text-overflow: ellipsis; color: rgba(243,231,207,.72);
 }
-.writing-volume input[type="range"] { width: 100%; height: 28px; margin: 0; }
-.writing-volume output { text-align: right; font-variant-numeric: tabular-nums; }
-.current-text-name { overflow-wrap: anywhere; }
+.hud .doc-name.untitled { font-style: italic; color: rgba(236,214,178,.46); }
+.hud .doc-name:hover { color: rgba(255,232,196,.95); text-decoration: underline dotted 1px; text-underline-offset: .22em; }
 .rename-text-dialog { width: min(440px, calc(100vw - 32px)); }
 .rename-text-dialog label { margin-top: 16px; }
 .rename-text-dialog input[type="text"] {
@@ -15,3 +15,7 @@
 .rename-text-dialog input[aria-invalid="true"] { border-color: #eda98c; }
 .rename-text-dialog #renameTextError { color: #ffc9ad; }
 .rename-text-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+@media (max-width: 619px) {         /* narrow: the text's own name takes the place of the app's */
+  .hud .brand .name { display: none; }
+  .hud .doc-name { max-width: 34vw; }
+}

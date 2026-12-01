@@ -20,6 +20,20 @@ async function checkFind(window, command) {
   }`);
   assert.equal(await evaluate('document.getElementById("findN").textContent'), '1 of 3');
   assert.equal(await evaluate('document.getElementById("replaceRow").hidden'), false);
+  // The arrows step through the places, round from the last to the first, and keep focus in the query.
+  await evaluate('document.getElementById("findIn").focus(); document.getElementById("findNext").click()');
+  assert.equal(await evaluate('document.getElementById("findN").textContent'), '2 of 3');
+  await evaluate('document.getElementById("findPrev").click(); document.getElementById("findPrev").click()');
+  assert.equal(await evaluate('document.getElementById("findN").textContent'), '3 of 3');
+  await evaluate('document.getElementById("findNext").click()');
+  assert.equal(await evaluate('document.getElementById("findN").textContent'), '1 of 3');
+  assert.equal(await evaluate('document.getElementById("findFoot").hidden'), false, 'Replace explains its scope');
+  await evaluate(`{ const q = document.getElementById('findIn'); q.value = 'nowhere';
+    q.dispatchEvent(new Event('input', { bubbles: true })); }`);
+  assert.equal(await evaluate('document.getElementById("findN").textContent'), 'Not in this text');
+  assert.equal(await evaluate('document.getElementById("findNext").disabled'), true, 'Nothing to step through');
+  await evaluate(`{ const q = document.getElementById('findIn'); q.value = 'zivot';
+    q.dispatchEvent(new Event('input', { bubbles: true })); }`);
   await evaluate('document.getElementById("replaceAll").click()');
   assert.equal(await text(), '$& and $&. A second $&.');
   assert.match(await evaluate('document.getElementById("replaceStatus").textContent'), /3 occurrences/);

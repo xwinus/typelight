@@ -41,14 +41,19 @@ up to 32 recent documents, 500 steps per stack, and a shared character budget
 bound retained history. Reopening starts fresh undo histories; automatic
 snapshots and portable backups do not contain them.
 
-Help (F1) includes Rename current text and a 0–100% volume slider for the keys,
-carriage, bell, paper, and drawer. F2 while writing or File → Rename Current
-Text… (Cmd/Ctrl+Shift+N) opens the same naming dialog. Leaving the name empty
+Help (F1) only explains: shortcuts and how texts are kept. Settings (the sliders
+button in the title bar, or Cmd/Ctrl+, from the Typelight menu on macOS and the
+Edit menu elsewhere) holds lamp brightness, even reading light, interface size,
+a 0–100% volume slider for the keys, carriage, bell, paper, and drawer, and the
+texts folder: where it is, Show in Finder/Explorer, and Change… (the same as
+File → Choose Texts Folder…). The current
+text's name sits in the middle of the title bar; clicking it, F2 while writing,
+or File → Rename Current Text… (Cmd/Ctrl+Shift+N) opens the same naming dialog. Leaving the name empty
 makes the text untitled; the name is used for suggested export filenames.
 The sound checkbox and Sound tool mute without losing the chosen volume.
 Sound and volume preferences survive reopening.
 
-Find → Replace… or Cmd/Ctrl+Shift+F opens literal, case- and accent-insensitive
+Find's replace button or Cmd/Ctrl+Shift+F opens literal, case- and accent-insensitive
 replacement in the current document. Replace changes the selected match;
 Replace all changes all matches as one undoable edit. An empty replacement
 deletes matches. Drawer texts remain unchanged. The Edit menu also exposes
@@ -356,11 +361,11 @@ also verify grapheme boundaries and preservation of text after clipboard errors.
 Composition replacement is tested with simulated input; real keyboard IME checks
 on each target platform remain necessary.
 Accessibility runtime checks cover Tab and reverse Tab without editing, Enter
-and Space activation, F6 navigation, drawer and page focus, modal help and focus
-restoration, and hoverable tooltips dismissible with Escape. Reading mode uses
+and Space activation, F6 navigation, drawer and page focus, modal help and
+settings with focus restoration, title-bar controls clear of the drag region, and hoverable tooltips dismissible with Escape. Reading mode uses
 even paper lighting and crisp ink; computed normal and selected text contrast
 exceeds 4.5:1. At 200% zoom, every toolbar button remains within the smallest
-desktop window, and help remains scrollable. Reading and size preferences survive
+desktop window, and help and settings remain scrollable. Reading and size preferences survive
 reopening without changing the document. Routine autosaves are silent to screen
 readers; save failures and completed recovery have separate announcements.
 Drawer names are concise, with metadata exposed separately. These automated

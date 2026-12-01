@@ -1,0 +1,85 @@
+/* Motion: one quiet vocabulary for everything that appears, changes, and goes.
+   Things rise a little as they come and sink as they go; sizes change smoothly.
+   Entry uses @starting-style; exit keeps an element shown while it fades
+   (display/overlay with allow-discrete). A browser without these simply shows
+   and hides at once. With reduced motion asked for, nothing here applies. */
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --ease-out: cubic-bezier(.2, .8, .2, 1);
+    --ease-in: cubic-bezier(.4, 0, 1, 1);
+    --enter: .26s;
+    --leave: .16s;
+    interpolate-size: allow-keywords;
+  }
+
+  /* Dialogs: help, settings, naming a text, version history. */
+  .reading-help, .version-history {
+    transition: opacity var(--leave) var(--ease-in), translate var(--leave) var(--ease-in), scale var(--leave) var(--ease-in),
+      overlay var(--leave) allow-discrete, display var(--leave) allow-discrete;
+  }
+  .reading-help:not([open]), .version-history:not([open]) { opacity: 0; translate: 0 6px; scale: .985; }
+  .reading-help[open], .version-history[open] {
+    opacity: 1; translate: 0 0; scale: 1;
+    transition-duration: var(--enter); transition-timing-function: var(--ease-out);
+  }
+  @starting-style {
+    .reading-help[open], .version-history[open] { opacity: 0; translate: 0 10px; scale: .975; }
+  }
+  .reading-help::backdrop, .version-history::backdrop {
+    transition: background-color var(--leave), backdrop-filter var(--leave),
+      overlay var(--leave) allow-discrete, display var(--leave) allow-discrete;
+  }
+  .reading-help:not([open])::backdrop, .version-history:not([open])::backdrop { background-color: #100c0800; backdrop-filter: blur(0); }
+  .reading-help[open]::backdrop { transition-duration: var(--enter); }
+  @starting-style {
+    .reading-help[open]::backdrop, .version-history[open]::backdrop { background-color: #100c0800; backdrop-filter: blur(0); }
+  }
+
+  /* Corner buttons and the text's name answer the pointer. */
+  .reading-help-button, .doc-name, .reading-help .dialog-close {
+    transition: background-color .16s ease, color .16s ease, scale .12s ease;
+  }
+  .reading-help-button:active, .reading-help .dialog-close:active { scale: .94; }
+
+  /* Find rises from the toolbar; replace and the notes below unfold into it. */
+  .hud .find {
+    transition: opacity var(--leave) var(--ease-in), translate var(--leave) var(--ease-in),
+      display var(--leave) allow-discrete;
+  }
+  .hud .find:not([hidden]) { transition-duration: var(--enter); transition-timing-function: var(--ease-out); }
+  .hud .find[hidden] { opacity: 0; translate: 0 8px; }
+  @starting-style { .hud .find:not([hidden]) { opacity: 0; translate: 0 10px; } }
+
+  .hud .find .replace-row, .hud .find .find-foot {
+    overflow: clip; overflow-clip-margin: 4px;   /* (room for the focus ring) */
+    transition: height var(--enter) var(--ease-out), padding-top var(--enter) var(--ease-out),
+      opacity .2s ease, display var(--enter) allow-discrete;
+  }
+  .hud .find .replace-row[hidden], .hud .find .find-foot[hidden] {
+    height: 0; padding-top: 0; opacity: 0; transition-duration: var(--leave); transition-timing-function: var(--ease-in);
+  }
+  @starting-style {
+    .hud .find .replace-row:not([hidden]), .hud .find .find-foot:not([hidden]) { height: 0; padding-top: 0; opacity: 0; }
+  }
+  .hud .find .find-more, .hud .find .replace-status, .hud .find .replace-scope {
+    transition: opacity .2s ease, display .2s allow-discrete;
+  }
+  .hud .find .find-more[hidden], .hud .find .replace-scope[hidden] { opacity: 0; }
+  @starting-style {
+    .hud .find .find-more:not([hidden]), .hud .find .replace-status, .hud .find .replace-scope:not([hidden]) { opacity: 0; }
+  }
+  .hud .find .n { transition: color .2s ease; }
+  .hud .find button:active:not(:disabled) { scale: .96; }
+  .hud .find button { transition: background-color .15s ease, color .15s ease, opacity .15s ease, scale .1s ease, box-shadow .15s ease; }
+
+  /* Tooltips fade in where they point. */
+  .tool-help { transition: opacity .14s ease, translate .14s var(--ease-out), display .14s allow-discrete; }
+  .tool-help[hidden] { opacity: 0; translate: 0 3px; }
+  @starting-style { .tool-help:not([hidden]) { opacity: 0; translate: 0 3px; } }
+
+  /* Settings: controls ease between their states. */
+  .settings-dialog #writingVolume, .settings-dialog #writingVolumeValue { transition: opacity .2s ease; }
+  .settings-segmented label { transition: background-color .18s ease, color .18s ease, box-shadow .18s ease; }
+  .settings-stepper output { transition: color .2s ease; }
+  .help-group, .help-model li, .settings-card { transition: border-color .2s ease; }
+}

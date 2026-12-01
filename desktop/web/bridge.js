@@ -230,6 +230,10 @@
     revealFolder: () => request({ type: 'reveal-folder' }).catch(failure => {
       editor?.notice('Could not show the folder: ' + (failure?.message || String(failure)));
     }),
+    textsFolder: () => request({ type: 'where' }),
+    chooseFolder: () => request({ type: 'choose-folder' }).catch(failure => {
+      editor?.notice('Could not change the folder: ' + (failure?.message || String(failure)));
+    }),
     notice: text => editor?.notice(text, 6000),
     recover: backup => editor?.recover(backup),
     historyList: () => request({ type: 'history-list' }),

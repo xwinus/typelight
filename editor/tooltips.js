@@ -43,7 +43,7 @@
         hide();
       }, 180);
     }
-    for (const button of document.querySelectorAll('#hud nav button, #bHelp')) {
+    for (const button of document.querySelectorAll('#hud nav button, .reading-help-button, #docName, #find .find-icon')) {
       button.addEventListener('pointerenter', () => show(button));
       button.addEventListener('pointerleave', () => { dismissed = null; leave(); });
       button.addEventListener('focus', () => { dismissed = null; show(button); });

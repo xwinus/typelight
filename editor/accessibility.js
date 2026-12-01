@@ -28,61 +28,83 @@
     };
   }
 
+  // What the corner buttons say on hover. Settings has a shortcut only where a menu carries it.
+  function cornerTips({ desktop = false, mac = false } = {}) {
+    const mod = mac ? '⌘' : 'Ctrl+';
+    return {
+      help: 'Keyboard shortcuts and how your texts are kept (F1)',
+      settings: desktop ? `Reading light, size, and sound (${mod},)` : 'Reading light, text size, and sound',
+    };
+  }
+
+  const SLIDERS = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor"' +
+    ' stroke-width="1.4" stroke-linecap="round"><path d="M2 4h3.6M9.4 4H14M2 8h7.6M13.4 8H14M2 12h1.6M7.4 12H14"/>' +
+    '<circle cx="7.5" cy="4" r="1.9"/><circle cx="11.5" cy="8" r="1.9"/><circle cx="5.5" cy="12" r="1.9"/></svg>';
+
+  const CROSS = '<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false" fill="none" stroke="currentColor"' +
+    ' stroke-width="1.5" stroke-linecap="round"><path d="M3 3l6 6M9 3l-6 6"/></svg>';
+
   function install({ state, save, measure, desktop, demo = false, focusWriting, changed = () => {}, opened = () => {} }) {
     const root = document.documentElement;
     const mac = /Mac|iPhone|iPad/.test(navigator.platform || '');
-    const mod = mac ? '⌘' : 'Ctrl';
-    const button = document.createElement('button');
-    button.id = 'bHelp'; button.className = 'reading-help-button'; button.type = 'button';
-    button.textContent = '?';
-    button.setAttribute('aria-label', 'Reading & keyboard help');
-    button.setAttribute('aria-haspopup', 'dialog'); button.setAttribute('aria-controls', 'readingHelp');
-    button.dataset.help = 'Reading options and keyboard shortcuts (F1)';
-    const dialog = document.createElement('dialog');
-    dialog.id = 'readingHelp'; dialog.className = 'reading-help';
-    dialog.setAttribute('aria-labelledby', 'readingHelpTitle');
-    dialog.innerHTML = `
-      <div class="reading-help-heading"><h1 id="readingHelpTitle">Make yourself comfortable</h1>
-        <button type="button" id="closeHelp" aria-label="Close reading and keyboard help" autofocus>Close</button></div>
-      <p class="reading-help-intro">A few ways to make Typelight easier to read and use.</p>
-      <section aria-labelledby="readingOptionsTitle"><h2 id="readingOptionsTitle">Reading</h2>
-        <label class="reading-option"><input type="checkbox" id="readingMode"> Even reading light</label>
-        <p>Light the whole sheet evenly, with crisp ink and a clear selection. Keep the desk and paper.</p>
-        <div class="reading-zoom"><span id="zoomLabel">${desktop ? 'Interface size' : 'Text size'}</span>
-          <div role="group" aria-labelledby="zoomLabel">
-            <button type="button" id="zoomOut" aria-label="Decrease size">−</button>
-            <output id="zoomValue" aria-live="polite">100%</output>
-            <button type="button" id="zoomIn" aria-label="Increase size">+</button>
-            <button type="button" id="zoomReset">Reset</button>
-          </div></div>
-        <p id="readingFeedback" role="status"></p>
-      </section>
-      <section aria-labelledby="writingKeysTitle"><h2 id="writingKeysTitle">Writing & selection</h2>
-        <dl><dt>Select text</dt><dd>Drag, double-click a word, or hold Shift with the arrow keys. Shift-click extends a selection.</dd>
-          <dt>Copy / cut / paste</dt><dd>${mod}+C / X / V</dd>
-          <dt>Select all / undo</dt><dd>${mod}+A / ${mod}+Z</dd>
-          <dt>Indent with four spaces</dt><dd>${mod}+]</dd>
-          <dt>Move between controls</dt><dd>Tab / Shift+Tab. Enter or Space activates a button. F6 switches between writing and tools.</dd></dl>
-      </section>
-      <section aria-labelledby="drawerKeysTitle"><h2 id="drawerKeysTitle">Your texts</h2>
-        <p>New text puts your current draft in the drawer. Open the drawer to return to another draft.</p>
-        <dl><dt>Browse / open</dt><dd>Up and Down / Enter</dd>
-          <dt>Rename</dt><dd>F2 on a saved text, or click its name slip.</dd>
-          <dt>Move to the floor / reorder</dt><dd>Delete / Alt+Up or Alt+Down. A crumpled text can be restored from the floor.</dd>
-          <dt>Return to writing</dt><dd>Escape</dd></dl>
-        <p>${demo ? 'This demo does not save your drafts.' : desktop
-          ? 'Every text is a file in your texts folder, saved as you write; the drawer shows that folder. Save a copy… writes a separate file elsewhere.'
-          : 'Your drafts save automatically in this browser only. Export text… downloads a .txt copy; Back up in the drawer downloads them all.'}</p>
-      </section>`;
-    document.body.append(button, dialog);
-    let returnFocus = null, zooming = Promise.resolve();
-    const get = id => dialog.querySelector('#' + id);
+    const tips = cornerTips({ desktop: Boolean(desktop), mac });
+    const panels = [];
+    // A corner button and the modal it opens; focus goes back where it came from.
+    function panel({ id, buttonId, buttonClass, face, label, tip, title, closeId, html, className = '' }) {
+      const button = document.createElement('button');
+      button.id = buttonId; button.className = buttonClass; button.type = 'button';
+      button.innerHTML = face;
+      button.setAttribute('aria-label', label);
+      button.setAttribute('aria-haspopup', 'dialog'); button.setAttribute('aria-controls', id);
+      button.dataset.help = tip;
+      const dialog = document.createElement('dialog');
+      dialog.id = id; dialog.className = ('reading-help ' + className).trim();
+      dialog.setAttribute('aria-labelledby', id + 'Title');
+      // Close where the platform's windows have it: at the left on a Mac, at the right elsewhere.
+      const close = `<button type="button" class="dialog-close" id="${closeId}" aria-label="Close ${title.toLowerCase()}" autofocus>${CROSS}</button>`;
+      const heading = `<h1 id="${id}Title">${title}</h1>`;
+      dialog.innerHTML = `
+        <div class="reading-help-heading${mac ? ' close-first' : ''}">${mac ? close + heading : heading + close}</div>${html}`;
+      let returnFocus = null;
+      const item = {
+        button, dialog,
+        open() {
+          for (const other of panels) if (other !== item && other.dialog.open) other.dialog.close();
+          if (!dialog.open) { returnFocus = document.activeElement; dialog.showModal(); }
+          return true;
+        },
+      };
+      button.addEventListener('click', item.open);
+      dialog.querySelector('#' + closeId).addEventListener('click', () => dialog.close());
+      dialog.addEventListener('close', () => {
+        if (returnFocus?.isConnected && !returnFocus.closest('[inert]') && !returnFocus.disabled) returnFocus.focus({ preventScroll: true });
+        else focusWriting();
+      });
+      panels.push(item);
+      return item;
+    }
+
+    const settings = panel({
+      id: 'settingsDialog', buttonId: 'bSettings', buttonClass: 'reading-help-button settings-button',
+      face: SLIDERS, label: 'Settings', tip: tips.settings, title: 'Settings', closeId: 'closeSettings',
+      className: 'settings-dialog',
+      html: window.TypelightSettings.content({ desktop: Boolean(desktop), demo, platform: window.typelightHost?.platform || '' }) });
+
+    const help = panel({
+      id: 'readingHelp', buttonId: 'bHelp', buttonClass: 'reading-help-button', className: 'help-dialog',
+      face: '?', label: 'Help', tip: tips.help, title: 'Help', closeId: 'closeHelp',
+      html: window.TypelightHelp.content({ desktop: Boolean(desktop), demo, mac }) });
+
+    document.body.append(settings.button, help.button, settings.dialog, help.dialog);
+    let zooming = Promise.resolve();
+    const get = id => settings.dialog.querySelector('#' + id);
     function sync() {
       root.classList.toggle('reading-mode', state.reading);
       get('readingMode').checked = state.reading;
       get('zoomValue').textContent = Math.round(state.zoom * 100) + '%';
       get('zoomOut').disabled = state.zoom <= ZOOM_STEPS[0];
       get('zoomIn').disabled = state.zoom >= ZOOM_STEPS.at(-1);
+      get('zoomReset').disabled = state.zoom === 1;
       if (!desktop) root.style.setProperty('--text-scale', state.zoom);
       else root.style.setProperty('--ui-zoom', state.zoom);   // window chrome keeps its native size
       changed();
@@ -100,11 +122,8 @@
       }
     }
     function command(action) {
-      if (action === 'help') {
-        opened();
-        if (!dialog.open) { returnFocus = document.activeElement; dialog.showModal(); }
-        return true;
-      }
+      if (action === 'help') return help.open();
+      if (action === 'settings') { opened(); return settings.open(); }
       if (action === 'readingMode') {
         state.reading = !state.reading; sync(); save(); return true;
       }
@@ -113,12 +132,7 @@
       }
       return false;
     }
-    button.addEventListener('click', () => command('help'));
-    get('closeHelp').addEventListener('click', () => dialog.close());
-    dialog.addEventListener('close', () => {
-      if (returnFocus?.isConnected && !returnFocus.closest('[inert]') && !returnFocus.disabled) returnFocus.focus({ preventScroll: true });
-      else focusWriting();
-    });
+    settings.button.addEventListener('click', opened);
     get('readingMode').addEventListener('change', () => command('readingMode'));
     for (const action of ['zoomIn', 'zoomOut', 'zoomReset']) get(action).addEventListener('click', () => command(action));
     window.addEventListener('keydown', event => {
@@ -131,7 +145,7 @@
     return { command, refresh: sync, initialize: () => zoom(null, true) };
   }
 
-  const api = { preferences, nextZoom, documentName, saveAnnouncements, install };
+  const api = { preferences, nextZoom, documentName, saveAnnouncements, cornerTips, install };
   if (typeof module !== 'undefined') module.exports = api;
   else window.TypelightAccessibility = api;
 })();

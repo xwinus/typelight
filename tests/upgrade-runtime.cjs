@@ -116,11 +116,11 @@ async function run() {
     await runtime.command('bDrawer');
     await evaluate(`document.querySelector('.leaf[data-id="${id}"]').click()`);
     assert.equal(await evaluate('document.getElementById("ta").value'), before['typelight.text'] + newEdit);
-    await runtime.command('help');
+    await runtime.command('settings');
     await evaluate(`{
       const volume = document.getElementById('writingVolume'); volume.value = '35';
       volume.dispatchEvent(new Event('input', { bubbles: true }));
-      document.getElementById('closeHelp').click();
+      document.getElementById('closeSettings').click();
       const text = document.getElementById('ta'); text.setSelectionRange(2, 8, 'backward');
       text.dispatchEvent(new Event('select'));
     }`);

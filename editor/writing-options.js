@@ -18,34 +18,22 @@
     return title;
   }
 
-  function install({ state, savePreferences, applyVolume, rename, focusWriting, desktop = false }) {
-    const help = document.getElementById('readingHelp');
-    const section = document.createElement('section');
-    section.className = 'writing-options';
-    section.setAttribute('aria-labelledby', 'soundOptionsTitle');
-    section.innerHTML = `
-      <h2 id="soundOptionsTitle">Sound</h2>
-      <label class="reading-option"><input type="checkbox" id="writingSoundEnabled"> Typewriter sounds</label>
-      <div class="writing-volume">
-        <label for="writingVolume">Volume</label>
-        <input id="writingVolume" type="range" min="0" max="100" step="1" aria-describedby="writingVolumeHelp">
-        <output id="writingVolumeValue" for="writingVolume">100%</output>
-      </div>
-      <p id="writingVolumeHelp">Applies to the keys, carriage, bell, paper, and drawer. Muting keeps your chosen volume.</p>`;
-    help.querySelector('section').after(section);
+  // The current text's name as it is shown on its button: the name itself, never empty.
+  function displayName(title) {
+    const name = typeof title === 'string' ? title.replace(/\s+/g, ' ').trim() : '';
+    return name ? { text: name, label: `Rename ${name}`, untitled: false }
+      : { text: 'Untitled text', label: 'Rename Untitled text', untitled: true };
+  }
 
-    const current = document.createElement('section');
-    current.className = 'writing-options';
-    current.setAttribute('aria-labelledby', 'currentTextTitle');
-    current.innerHTML = `
-      <h2 id="currentTextTitle">Current text</h2>
-      <p id="currentTextName" class="current-text-name"></p>
-      <button type="button" id="renameCurrentText">Rename current text…</button>
-      <p>Press F2 while writing to rename the current text.</p>
-      <p>${desktop
-        ? 'Its name is the name of its file. Opening a file edits it where it lies: your changes are saved into that file. Save a copy… writes a separate copy wherever you choose.'
-        : 'Opening a file brings a copy into this browser; the original file is not changed. Export text… downloads a copy.'}</p>`;
-    section.after(current);
+  function install({ state, savePreferences, applyVolume, rename, focusWriting, preview = () => {}, desktop = false }) {
+    const settings = document.getElementById('settingsDialog');
+    // The name of the text in the machine; clicking it renames the text. On the desktop it is
+    // the window's title, at the top; in a browser it sits beside the word count.
+    const nameButton = document.createElement('button');
+    nameButton.type = 'button'; nameButton.id = 'docName'; nameButton.className = 'doc-name';
+    nameButton.dataset.help = 'Rename this text (F2)';
+    if (desktop) document.body.append(nameButton);
+    else document.getElementById('count').before(nameButton);
 
     const dialog = document.createElement('dialog');
     dialog.id = 'renameTextDialog';
@@ -65,19 +53,25 @@
         </div>
       </form>`;
     document.body.appendChild(dialog);
-    const volume = section.querySelector('#writingVolume');
-    const output = section.querySelector('#writingVolumeValue');
-    const enabled = section.querySelector('#writingSoundEnabled');
-    const name = current.querySelector('#currentTextName');
+    const volume = settings.querySelector('#writingVolume');
+    const output = settings.querySelector('#writingVolumeValue');
+    const enabled = settings.querySelector('#writingSoundEnabled');
     const input = dialog.querySelector('#currentTitleInput');
     const error = dialog.querySelector('#renameTextError');
     let returnFocus = null, writingSelection = null;
 
+    function paintName() {
+      const shown = displayName(state.title);
+      if (nameButton.textContent !== shown.text) nameButton.textContent = shown.text;
+      if (nameButton.getAttribute('aria-label') !== shown.label) nameButton.setAttribute('aria-label', shown.label);
+      nameButton.classList.toggle('untitled', shown.untitled);
+    }
     function refresh() {
       volume.value = Math.round(volumePreference(state.volume) * 100);
       output.textContent = volume.value + '%';
       enabled.checked = state.sound;
-      name.textContent = state.title || 'Untitled text';
+      settings.classList.toggle('sound-off', !state.sound);
+      paintName();
     }
     function openRename() {
       if (dialog.open) return true;
@@ -97,11 +91,13 @@
       state.volume = volumePreference(Number(volume.value) / 100);
       applyVolume(); refresh(); savePreferences();
     });
+    volume.addEventListener('change', () => { if (state.sound) preview(); });    // a key, at the volume let go at
     enabled.addEventListener('change', () => {
       state.sound = enabled.checked;
       applyVolume(); refresh(); savePreferences();
+      if (state.sound) preview();
     });
-    current.querySelector('#renameCurrentText').addEventListener('click', openRename);
+    nameButton.addEventListener('click', openRename);
     dialog.querySelector('#cancelCurrentTitle').addEventListener('click', () => dialog.close());
     dialog.querySelector('form').addEventListener('submit', event => {
       event.preventDefault();
@@ -133,10 +129,10 @@
       }
     }, true);
     refresh();
-    return { refresh, command: action => action === 'renameCurrent' && openRename() };
+    return { refresh, paintName, command: action => action === 'renameCurrent' && openRename() };
   }
 
-  const api = { TITLE_LIMIT, volumePreference, gainFor, titleValue, install };
+  const api = { TITLE_LIMIT, volumePreference, gainFor, titleValue, displayName, install };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else globalThis.TypelightWritingOptions = api;
 })();

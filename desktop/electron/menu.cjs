@@ -1,4 +1,4 @@
-const { Menu } = require('electron');
+const { app, Menu } = require('electron');
 
 const REVEAL = { darwin: 'Show Current Text in Finder', win32: 'Show Current Text in Explorer' }[process.platform] ||
   'Show Current Text in Folder';
@@ -6,8 +6,14 @@ const REVEAL = { darwin: 'Show Current Text in Finder', win32: 'Show Current Tex
 function installMenu(command) {
   const item = (label, action, accelerator) => ({ label, accelerator, click: () => command(action) });
   const separator = { type: 'separator' };
+  const mac = process.platform === 'darwin';
+  // Settings where each platform keeps them: the application menu on a Mac, Edit elsewhere.
+  const settings = item('Settings…', 'settings', 'CmdOrCtrl+,');
   const template = [
-    ...(process.platform === 'darwin' ? [{ role: 'appMenu' }] : []),
+    ...(mac ? [{ label: app.name, submenu: [
+      { role: 'about' }, separator, settings, separator, { role: 'services' }, separator,
+      { role: 'hide' }, { role: 'hideOthers' }, { role: 'unhide' }, separator, { role: 'quit' },
+    ] }] : []),
     { label: 'File', submenu: [
       item('New Text', 'bNew', 'CmdOrCtrl+N'), item('Open…', 'bOpen', 'CmdOrCtrl+O'),
       item('Rename Current Text…', 'renameCurrent', 'CmdOrCtrl+Shift+N'), separator,
@@ -18,7 +24,7 @@ function installMenu(command) {
       item('Show Automatic Backups', 'backups'), item('Recover from Snapshot…', 'restore'),
       item('Back Up Library…', 'bBackup'),
       separator, item('Print…', 'print', 'CmdOrCtrl+P'), separator,
-      { role: process.platform === 'darwin' ? 'close' : 'quit' },
+      { role: mac ? 'close' : 'quit' },
     ] },
     { label: 'Edit', submenu: [
       item('Undo', 'undo', 'CmdOrCtrl+Z'), item('Redo', 'redo', 'CmdOrCtrl+Shift+Z'), separator,
@@ -26,6 +32,7 @@ function installMenu(command) {
       item('Copy Entire Text', 'copyText', 'CmdOrCtrl+Shift+C'), separator,
       item('Find…', 'bFind', 'CmdOrCtrl+F'),
       item('Find and Replace…', 'replace', 'CmdOrCtrl+Shift+F'),
+      ...(mac ? [] : [separator, settings]),
     ] },
     { label: 'View', submenu: [
       item('Drawer', 'bDrawer', 'CmdOrCtrl+Shift+D'), item('Page Overview', 'bPages', 'CmdOrCtrl+Shift+P'),
@@ -39,7 +46,7 @@ function installMenu(command) {
       { role: 'togglefullscreen' },
     ] },
     { role: 'windowMenu' },
-    { role: 'help', submenu: [item('Reading & Keyboard Help', 'help', 'F1')] },
+    { role: 'help', submenu: [item('Typelight Help', 'help', 'F1')] },
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }

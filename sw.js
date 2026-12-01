@@ -5,7 +5,7 @@
 // new version in its address), so it comes from here first.
 //
 // Change CACHE when the list below changes: the old cache is then thrown away.
-const CACHE = 'typelight-7';
+const CACHE = 'typelight-8';
 const SHELL = [
   './',
   'editor/import.js',
@@ -15,9 +15,14 @@ const SHELL = [
   'editor/find.js',
   'editor/find.css',
   'editor/selection.js',
+  'editor/help.js',
+  'editor/help.css',
+  'editor/settings.js',
+  'editor/settings.css',
   'editor/accessibility.js',
   'editor/accessibility.css',
   'editor/tooltips.js',
+  'editor/motion.css',
   'editor/metal.js',
   'editor/metal.css',
   'manifest.webmanifest',

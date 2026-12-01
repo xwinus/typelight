@@ -40,5 +40,5 @@ test('dropped files may only be absolute paths to text files or backups', () => 
     Array.from({ length: 201 }, (_, i) => `/tmp/${i}.txt`)]) {
     assert.throws(() => validateMessage({ type: 'open-paths', paths }), /Invalid files to open/);
   }
-  for (const type of ['sync', 'where', 'reveal-folder']) assert.equal(validateMessage({ type }).type, type);
+  for (const type of ['sync', 'where', 'reveal-folder', 'choose-folder']) assert.equal(validateMessage({ type }).type, type);
 });

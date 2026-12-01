@@ -68,8 +68,25 @@ async function checkWritingControls(window, runtime) {
   await evaluate('document.getElementById("cancelCurrentTitle").click()');
   await waitFor(() => evaluate('!document.getElementById("renameTextDialog").open'), 'Keyboard rename did not cancel');
 
-  await runtime.command('help');
-  assert.equal(await evaluate('document.getElementById("currentTextName").textContent'), 'Příběh na večer 🐎');
+  assert.equal(await evaluate('document.getElementById("docName").textContent'), 'Příběh na večer 🐎');
+  assert.equal(await evaluate('document.getElementById("docName").getAttribute("aria-label")'), 'Rename Příběh na večer 🐎');
+  await evaluate('document.getElementById("docName").click()');
+  await waitFor(() => evaluate('document.getElementById("renameTextDialog").open'), 'Clicking the name did not open rename');
+  assert.equal(await evaluate('document.getElementById("currentTitleInput").value'), 'Příběh na večer 🐎');
+  await evaluate('document.getElementById("cancelCurrentTitle").click()');
+  await waitFor(() => evaluate('!document.getElementById("renameTextDialog").open'), 'Rename from the name did not cancel');
+
+  await runtime.command('settings');
+  assert.equal(await evaluate('document.getElementById("settingsDialog").open'), true);
+  // The lamp is set here as from the toolbar, and the texts folder is named.
+  await evaluate(`{ const low = document.querySelector('input[name="settingsLamp"][value="0"]');
+    low.checked = true; low.dispatchEvent(new Event('change', { bubbles: true })); }`);
+  assert.equal(await evaluate('document.getElementById("bLamp").getAttribute("aria-label")'), 'Lamp: low');
+  await waitFor(() => JSON.parse(runtime.library.values['typelight.prefs'] || '{}').lamp === 0, 'Lamp level was not saved');
+  await evaluate(`{ const full = document.querySelector('input[name="settingsLamp"][value="2"]');
+    full.checked = true; full.dispatchEvent(new Event('change', { bubbles: true })); }`);
+  await waitFor(() => evaluate('document.getElementById("settingsFolderPath").title !== ""'), 'Texts folder was not shown');
+  assert.equal(await evaluate('document.getElementById("settingsFolderPath").title'), runtime.texts.folder);
   await evaluate(`{
     const volume = document.getElementById('writingVolume');
     volume.value = '35'; volume.dispatchEvent(new Event('input', { bubbles: true }));
@@ -82,16 +99,16 @@ async function checkWritingControls(window, runtime) {
     return prefs.volume === .35 && prefs.sound === false;
   }, 'Volume and mute were not saved');
 
-  await evaluate('document.getElementById("closeHelp").click()');
+  await evaluate('document.getElementById("closeSettings").click()');
   const loaded = once(window.webContents, 'did-finish-load');
   window.reload();
   await loaded;
   await waitFor(() => evaluate('Boolean(window.typelightDesktop && document.getElementById("writingVolume"))'),
     'Writing controls did not reload');
-  await runtime.command('help');
+  await runtime.command('settings');
   assert.equal(await evaluate('document.getElementById("writingVolume").value'), '35');
   assert.equal(await evaluate('document.getElementById("writingSoundEnabled").checked'), false);
-  assert.equal(await evaluate('document.getElementById("currentTextName").textContent'), 'Příběh na večer 🐎');
+  assert.equal(await evaluate('document.getElementById("docName").textContent'), 'Příběh na večer 🐎');
   assert.equal((await current()).text, original.text);
   await evaluate(`{
     const volume = document.getElementById('writingVolume');
@@ -100,7 +117,7 @@ async function checkWritingControls(window, runtime) {
     sound.checked = true; sound.dispatchEvent(new Event('change', { bubbles: true }));
   }`);
   assert.equal(await evaluate('JSON.parse(window.typelightDesktop.get("typelight.prefs")).volume'), 0);
-  await evaluate('document.getElementById("closeHelp").click()');
+  await evaluate('document.getElementById("closeSettings").click()');
 }
 
 module.exports = { checkWritingControls };

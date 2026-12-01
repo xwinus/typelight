@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { volumePreference, gainFor, titleValue, TITLE_LIMIT } = require('../editor/writing-options.js');
+const { volumePreference, gainFor, titleValue, displayName, TITLE_LIMIT } = require('../editor/writing-options.js');
 
 test('volume scales the shared sound gain without changing the chosen mute level', () => {
   assert.equal(volumePreference(.35), .35);
@@ -38,4 +38,21 @@ test('invalid title inputs fail explicitly without silent truncation', () => {
   for (const value of [undefined, null, 42, {}, []]) assert.throws(() => titleValue(value), /Enter a text name/);
   assert.throws(() => titleValue('x'.repeat(TITLE_LIMIT + 1)), /120 characters/);
   assert.throws(() => titleValue('Name\u0000suffix'), /control characters/);
+});
+
+test('the name button shows the current title and names its rename action', () => {
+  assert.deepEqual(displayName('Příběh na večer 🐎'),
+    { text: 'Příběh na večer 🐎', label: 'Rename Příběh na večer 🐎', untitled: false });
+});
+
+test('an empty or blank title shows as an untitled text and collapses inner whitespace', () => {
+  for (const title of ['', '  \n\t ']) assert.equal(displayName(title).text, 'Untitled text');
+  assert.equal(displayName('').untitled, true);
+  assert.equal(displayName('  A\n  story ').text, 'A story');
+});
+
+test('a missing or invalid stored title never leaves the name button empty', () => {
+  for (const title of [undefined, null, 42, {}, []]) {
+    assert.deepEqual(displayName(title), { text: 'Untitled text', label: 'Rename Untitled text', untitled: true });
+  }
 });

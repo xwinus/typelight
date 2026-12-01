@@ -87,11 +87,16 @@ offer it can install it as an app.
 - Tab and Shift+Tab move between controls without changing the document.
   Cmd/Ctrl+] inserts four spaces. F6 switches between the tools and the current
   writing, drawer, or page view. Enter and Space activate buttons.
-- The question mark in the upper-right corner (or F1) opens reading options and
-  keyboard help; in the desktop app it sits in the title bar, opposite the
-  window's own buttons. Even reading light removes shading and distressed ink
+- Two buttons in the upper-right corner keep help and settings apart. The
+  question mark (or F1) opens help: keyboard shortcuts and how your texts are
+  kept, nothing to change. The sliders beside it open Settings: lamp
+  brightness, even reading light, size, typewriter sound and volume (a key plays
+  when you let go of the slider), and where your texts are kept, with a backup
+  button in a browser and the texts folder in the desktop app (Cmd/Ctrl+, there,
+  where both buttons sit in the title bar, opposite the window's own buttons). Even reading light removes shading and distressed ink
   for clearer text and selection. Lighting fades smoothly in both directions;
-  reduced motion makes the switch immediate. "Reading" in the menu (Alt/Control+R, and
+  dialogs, Find, and its replacement controls ease in and out as well
+  (`editor/motion.css`). Reduced motion makes all of these immediate. "Reading" in the menu (Alt/Control+R, and
   Cmd/Ctrl+Shift+R in the desktop app) switches it too. Size controls offer 75–200% scaling: the whole
   interface on desktop, text on the web. Cmd/Ctrl+Plus, Minus, and 0 adjust or
   reset it. Reading preferences are remembered outside demo mode.
@@ -124,7 +129,7 @@ offer it can install it as an app.
   WebGL is unavailable or its context is lost.
 - The sounds are recordings of real typewriters. Each strike plays a different
   take, the carriage return is timed to the head's travel, and a bell rings
-  eight columns before the right margin. Help (F1) has a volume slider for all
+  eight columns before the right margin. Settings has a volume slider for all
   sounds and a sound checkbox; the Sound tool also mutes or unmutes them.
   Muting retains the chosen volume. Both settings are remembered outside demo mode.
 - The desk has a drawer for the texts you are not working on. "New text" puts
@@ -139,8 +144,9 @@ offer it can install it as an app.
   for good. With the keyboard: Tab to the texts, arrows to go between them,
   Alt+arrows to move one, F2 to name it, Delete to throw it away, Enter to
   take it. On a touch screen, hold a text to pick it up.
-- Rename the text in the machine from Help's "Rename current text…" button or
-  by pressing F2 while writing. On desktop, File → Rename Current Text… also
+- The name of the text in the machine sits beside the word count (in the
+  desktop app, in the middle of the title bar). Click it, or press F2 while
+  writing, to rename the text. On desktop, File → Rename Current Text… also
   has Cmd/Ctrl+Shift+N. An empty name makes the text untitled; renaming preserves
   the text and selection and supplies its suggested export filename.
 - On the web, everything is saved in the browser's local storage as you type, on this
@@ -162,13 +168,13 @@ offer it can install it as an app.
   there is not brought in twice. The balls of paper on the floor are not
   backed up.
 - "Find" (or Cmd/Ctrl+F) looks for a word in the text in the machine. Every
-  place it is gets marked, as with a highlighter, and Enter, Shift+Enter or
-  Cmd/Ctrl+G take the head from one to the next. Neither capitals nor accents
+  place it is gets marked, as with a highlighter, and the arrows beside the
+  field, Enter, Shift+Enter or Cmd/Ctrl+G take the head from one to the next. Neither capitals nor accents
   count: "zivot" finds "Život". If texts in the drawer have the word too, it
   says how many; with the drawer out, those stand out and the rest are in
   shadow. Typing, or Esc, puts the word away.
-- "Replace…" in Find, or Cmd/Ctrl+Shift+F, opens replacement controls. Replace
-  changes the selected occurrence; Replace all changes every occurrence in the
+- The replace button (two arrows) in Find, or Cmd/Ctrl+Shift+F, unfolds the
+  replacement controls. Replace changes the selected occurrence; Replace all changes every occurrence in the
   current text as one undoable edit. Search is literal and ignores capitals
   and accents; replacement text is inserted literally. An empty replacement
   removes matches. Texts in the drawer are never replaced by these actions.

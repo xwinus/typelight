@@ -308,30 +308,10 @@
   .hud .name { color: rgba(243,231,207,.82); margin-right: 9px; }
   .hud .warn { margin-left: 14px; color: rgba(255,168,120,.92); cursor: help; }   /* the browser would not keep the text */
   .hud .warn[hidden] { display: none; }
-  .hud .find {                   /* a strip just above the controls, in the middle: it takes no room from them */
+  .hud .find {                   /* a card just above the controls, in the middle: it takes no room from them (see editor/find.css) */
     position: absolute; left: 50%; bottom: calc(100% - 4px); transform: translateX(-50%);
-    display: flex; align-items: center; gap: 14px;
-    max-width: calc(100vw - 24px); padding: 4px 14px 6px;
-    background: rgba(18,15,13,.9); border-radius: 6px;
-    box-shadow: 0 0 0 1px rgba(236,214,178,.08), 0 6px 18px rgba(0,0,0,.5);
   }
   .hud .find[hidden] { display: none; }
-  .hud .find input {
-    all: unset; box-sizing: border-box; width: 220px; min-width: 0; flex: 0 1 auto; padding: 7px 2px 5px;
-    border-bottom: 1px solid rgba(236,214,178,.35);
-    color: rgba(243,231,207,.92); font: inherit; cursor: text;
-    user-select: text; -webkit-user-select: text;
-  }
-  .hud .find input::placeholder { color: rgba(236,214,178,.35); }
-  .hud .find input:focus { border-bottom-color: rgba(255,214,160,.75); }
-  .hud .find .n { white-space: nowrap; }
-  .hud .find button {
-    all: unset; cursor: pointer; padding: 8px 4px; white-space: nowrap;
-    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em;
-  }
-  .hud .find button:hover { color: rgba(255,232,196,.95); }
-  .hud .find button:disabled { cursor: default; text-decoration: none; }
-  .hud .find button[hidden] { display: none; }
   .hud .hint {                   /* how the drawer works, shown while it is out */
     flex: 1; min-width: 0; padding: 8px 4px; text-align: center; line-height: 1.35;
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;   /* (two lines at most: the controls keep their height) */
@@ -341,8 +321,7 @@
   @media (max-width: 619px) {    /* no room beside the name: the hint gets a row of its own, kept free for it */
     .hud { flex-wrap: wrap; }
     .hud .hint { order: -1; flex: 0 0 100%; min-height: calc(2.7em + 16px); }
-    .hud .find { left: 10px; right: 10px; transform: none; flex-wrap: wrap; justify-content: space-between; row-gap: 0; }
-    .hud .find input { width: 100%; flex: 1 1 100%; }
+    .hud .find { left: 10px; right: 10px; transform: none; }
   }
   .hud nav { display: flex; flex-wrap: wrap; justify-content: flex-end; }
   .hud button[hidden] { display: none; }
@@ -684,10 +663,15 @@
 <script src="editor/import.js"></script>
 <script src="editor/find.js"></script>
 <link rel="stylesheet" href="editor/find.css">
+<link rel="stylesheet" href="editor/help.css">
+<script src="editor/help.js"></script>
+<link rel="stylesheet" href="editor/settings.css">
+<script src="editor/settings.js"></script>
 <script src="editor/accessibility.js"></script>
 <link rel="stylesheet" href="editor/writing-options.css">
 <script src="editor/writing-options.js"></script>
 <script src="editor/tooltips.js"></script>
+<link rel="stylesheet" href="editor/motion.css">
 </head>
 <body>
 <div class="room" id="room" role="main" aria-label="Typelight">
@@ -745,20 +729,37 @@
       <span class="warn" id="warn" role="status" hidden>Not saved in this browser</span>
     </div>
     <span class="hint" id="hint" aria-live="polite"></span>
-    <span class="find" id="find" hidden>
-      <input id="findIn" class="find-query" type="text" placeholder="Find" aria-label="Find in the text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
-      <span class="n" id="findN" aria-live="polite"></span>
-      <button type="button" id="findMore" hidden></button>
-      <button type="button" id="findReplaceToggle" aria-expanded="false" aria-controls="replaceRow">Replace…</button>
-      <button type="button" id="findClose" aria-label="Close find">Close</button>
-      <span class="replace-row" id="replaceRow" hidden>
-        <input id="replaceIn" type="text" placeholder="Replace with" aria-label="Replace with" autocomplete="off" spellcheck="false">
-        <button type="button" id="replaceOne">Replace</button>
-        <button type="button" id="replaceAll">Replace all</button>
-        <span class="replace-scope">Current text only · ignores case and accents</span>
+    <div class="find" id="find" role="search" aria-label="Find in this text" hidden>
+      <div class="find-grid">
+        <label class="find-field">
+          <svg class="find-glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+          <input id="findIn" class="find-query" type="text" placeholder="Find in this text" aria-label="Find in the text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+          <span class="n" id="findN" aria-live="polite"></span>
+        </label>
+        <div class="find-tools">
+          <button type="button" class="find-icon" id="findPrev" aria-label="Previous match" data-help="Previous match (Shift+Enter)"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 10 4-4 4 4"/></svg></button>
+          <button type="button" class="find-icon" id="findNext" aria-label="Next match" data-help="Next match (Enter)"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4"/></svg></button>
+          <span class="find-sep" aria-hidden="true"></span>
+          <button type="button" class="find-icon find-toggle" id="findReplaceToggle" aria-label="Replace" aria-expanded="false" aria-controls="replaceRow" data-help="Replace in this text"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 5.5h9m-2.5-2.5 2.5 2.5L9 8M13.5 10.5h-9M7 8l-2.5 2.5L7 13"/></svg></button>
+          <button type="button" class="find-icon find-close" id="findClose" aria-label="Close find" data-help="Close (Esc)"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4.5 4.5 7 7m0-7-7 7"/></svg></button>
+        </div>
+        <div class="replace-row" id="replaceRow" hidden>
+          <label class="find-field">
+            <svg class="find-glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 3v4.5a2 2 0 0 0 2 2h8m-3-3 3 3-3 3"/></svg>
+            <input id="replaceIn" type="text" placeholder="Replace with" aria-label="Replace with" autocomplete="off" spellcheck="false">
+          </label>
+          <div class="replace-actions">
+            <button type="button" class="find-action" id="replaceOne">Replace</button>
+            <button type="button" class="find-action primary" id="replaceAll">Replace all</button>
+          </div>
+        </div>
+      </div>
+      <div class="find-foot" id="findFoot" hidden>
+        <button type="button" class="find-more" id="findMore" hidden></button>
+        <span class="replace-scope" id="replaceScope" hidden>In this text only · ignores case and accents</span>
         <span class="replace-status" id="replaceStatus" role="status"></span>
-      </span>
-    </span>
+      </div>
+    </div>
     <nav aria-label="Text tools">
       <button type="button" id="bPages" data-key="p" title="Every page of this text, laid out on the table" aria-expanded="false" aria-controls="spread" hidden>Pages</button>
       <button type="button" id="bDrawer" data-key="d" title="Your other texts" aria-expanded="false" aria-controls="drawer">Drawer</button>
@@ -796,6 +797,7 @@ const root = document.documentElement;
 const room = $('room'), stage = $('stage'), pagesEl = $('pages'), underEl = $('under'), linesEl = $('lines');
 const beam = $('beam'), head = $('head'), kick = $('kick'), bulb = $('bulb');
 const ta = $('ta'), hud = $('hud'), probe = $('probe'), countEl = $('count');
+let paintTitle = () => {};                  // the current text's name, once its button is made (see writingOptions)
 
 const TEXT_KEY = 'typelight.text', PREF_KEY = 'typelight.prefs';
 const desktop = window.typelightDesktop;
@@ -2009,7 +2011,7 @@ ta.addEventListener('keydown', e => {
 
 // Global shortcuts respect the control that currently owns keyboard focus.
 document.addEventListener('keydown', e => {
-  if (e.defaultPrevented || $('readingHelp')?.open) return;
+  if (e.defaultPrevented || $('readingHelp')?.open || $('settingsDialog')?.open) return;
   wake();
   if (e.key === 'F6') {
     e.preventDefault();
@@ -4087,7 +4089,9 @@ function catchUp(said = 'Brought up to date from another tab') {
 for (const type of ['pointerdown', 'keydown', 'focus']) window.addEventListener(type, () => catchUp(), true);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) catchUp(); });
 // How much there is; or, with the paper rolled back in a longer text, which page is at the head.
+// (The name of the text, which sits beside it, is painted with it: see paintTitle.)
 function paintCount() {
+  paintTitle();
   if (desktopToolbar) {
     const wordCount = (S.text.match(/\S+/g) || []).length;
     const summary = window.typelightCounts.summarize({
@@ -4334,14 +4338,18 @@ function readPrefs() {
 readPrefs();
 const accessibility = TypelightAccessibility.install({ state: S, save: savePrefs, measure, desktop, demo: DEMO,
   focusWriting: () => ta.focus({ preventScroll: true }), changed: paintReading,
-  opened: () => writingOptions.refresh() });
+  opened: () => { writingOptions.refresh(); settingsPanel.refresh(); } });
 const writingOptions = TypelightWritingOptions.install({ state: S, savePreferences: savePrefs, desktop: Boolean(desktop),
-  applyVolume: paintPrefs, focusWriting: () => ta.focus({ preventScroll: true }),
+  applyVolume: paintPrefs, focusWriting: () => ta.focus({ preventScroll: true }), preview: () => snd.key(0),
   rename(title) {
     if (desktop && !desktop.canStore({ [TITLE_KEY]: title })) throw new Error('The library is full. Export and remove some texts before renaming.');
     S.title = title;
     persist();
   } });
+paintTitle = writingOptions.paintName;
+const settingsPanel = TypelightSettings.install({ state: S, host: desktop,
+  setLamp(level) { S.lamp = level; paintPrefs(); savePrefs(); },
+  backup: () => $('bBackup').click() });
 TypelightTooltips.install();
 paintPrefs();
 
