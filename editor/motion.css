@@ -51,7 +51,7 @@
   @starting-style { .hud .find:not([hidden]) { opacity: 0; translate: 0 10px; } }
 
   .hud .find .replace-row, .hud .find .find-foot {
-    overflow: clip; overflow-clip-margin: 4px;   /* (room for the focus ring) */
+    overflow: clip; overflow-clip-margin: 20px;   /* (room for the focus ring and the lit button's glow) */
     transition: height var(--enter) var(--ease-out), padding-top var(--enter) var(--ease-out),
       opacity .2s ease, display var(--enter) allow-discrete;
   }
@@ -80,6 +80,10 @@
   /* Settings: controls ease between their states. */
   .settings-dialog #writingVolume, .settings-dialog #writingVolumeValue { transition: opacity .2s ease; }
   .settings-segmented label { transition: background-color .18s ease, color .18s ease, box-shadow .18s ease; }
+  .reading-help input.settings-switch { transition: background .2s ease, box-shadow .2s ease; }
+  .settings-switch::before { transition: transform .2s var(--ease-out); }
+  .hud .find .find-field { transition: box-shadow .15s ease; }
+  .reading-help button, .version-history button { transition: background-color .15s ease, color .15s ease, box-shadow .15s ease, scale .1s ease; }
   .settings-stepper output { transition: color .2s ease; }
   .help-group, .help-model li, .settings-card { transition: border-color .2s ease; }
 }

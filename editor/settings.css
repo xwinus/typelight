@@ -1,66 +1,73 @@
-/* Settings: cards of rows, a label on the left and its control on the right. */
+/* Settings: cards of rows, a label on the left and its control on the right (colours: editor/theme.css). */
 .reading-help.settings-dialog { width: min(600px, calc(100vw - 32px)); }
 .reading-help .settings-card {
-  margin: 14px 0 0; padding: 4px 16px; border: 1px solid #786c5840; border-radius: 14px; background: #2a2521;
+  margin: 14px 0 0; padding: 4px 16px; border-radius: 14px;
+  background: var(--ui-fill); box-shadow: inset 0 1px 0 rgba(255, 250, 240, .05);
 }
-.reading-help .settings-card:first-of-type { margin-top: 20px; }
-.reading-help .settings-card h2 { margin: 12px 0 2px; font-size: 13px; color: #f0d0a0; }
+.reading-help .settings-card:first-of-type { margin-top: 22px; }
+.reading-help .settings-card h2 { margin: 14px 0 0; }
 .settings-row {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 16px; row-gap: 8px;
-  padding: 12px 0; border-top: 1px solid #ffffff0f;
+  padding: 12px 0; border-top: 1px solid var(--ui-line);
 }
 .settings-card h2 + .settings-row { border-top: 0; }
 .settings-label { flex: 1 1 220px; min-width: 0; }
-.settings-label > span, .settings-label label { color: #f1e7d6; font-size: 14px; }
+.settings-label > span, .settings-label label { color: var(--ui-ink); font-size: 14px; }
 .reading-help .settings-label label { display: inline; min-height: 0; cursor: default; }
-.settings-label small { display: block; margin-top: 2px; color: #a99d8b; font-size: 12px; line-height: 1.45; }
+.settings-label small { display: block; margin-top: 2px; color: var(--ui-ink-2); font-size: 12px; line-height: 1.45; }
 .settings-control { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 
-/* A switch: a checkbox drawn as a track and a knob. */
+/* A switch: a checkbox drawn as a track and a knob; on, it is lit. */
 .reading-help input.settings-switch {
   appearance: none; -webkit-appearance: none; position: relative; flex: none;
   width: 40px; height: 24px; margin: 0; border-radius: 12px;
-  background: #4a4036; box-shadow: inset 0 0 0 1px #0003; cursor: pointer; transition: background .2s ease;
+  background: var(--ui-fill-strong); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .2); cursor: pointer;
 }
 .settings-switch::before {
   content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%;
-  background: #f1e7d6; box-shadow: 0 1px 3px #0007; transition: transform .2s ease;
+  background: #fbf6ee; box-shadow: 0 1px 3px rgba(0, 0, 0, .45);
 }
-.reading-help input.settings-switch:checked { background: #c99a5b; }
+.reading-help input.settings-switch:checked {
+  background: linear-gradient(180deg, var(--ui-lamp), var(--ui-lamp-deep)); box-shadow: 0 0 14px var(--ui-lamp-glow);
+}
 .settings-switch:checked::before { transform: translateX(16px); }
 
-/* The lamp's three levels, side by side. */
+/* The lamp's three levels, side by side in a well. */
 .settings-segmented {
-  display: inline-flex; padding: 3px; gap: 2px; border-radius: 9px; background: #1c1916; border: 1px solid #5e5242;
+  display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px;
+  background: var(--ui-well); box-shadow: inset 0 0 0 1px var(--ui-edge);
 }
 .reading-help .settings-segmented label {
-  position: relative; min-height: 0; padding: 5px 12px; border-radius: 7px;
-  font-size: 13px; color: #cfc3b2; transition: background .16s ease, color .16s ease;
+  position: relative; min-height: 0; padding: 5px 12px; border-radius: 7px; font-size: 13px; color: var(--ui-ink-2);
 }
 .reading-help .settings-segmented input {
   position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer;
 }
-.settings-segmented label:hover { color: #f3e8d6; }
-.settings-segmented label:has(input:checked) { background: #4d4032; color: #fff3df; box-shadow: 0 1px 2px #0006; }
-.settings-segmented label:has(input:focus-visible) { outline: 2px solid #e5c597; outline-offset: 1px; }
+.settings-segmented label:hover { color: var(--ui-ink); }
+.settings-segmented label:has(input:checked) {
+  background: var(--ui-fill-strong); color: var(--ui-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 1px 3px rgba(0, 0, 0, .3);
+}
+.settings-segmented label:has(input:focus-visible) { outline: 2px solid var(--ui-lamp); outline-offset: 1px; }
 
 /* Size: minus, the size, plus, as one control. */
 .settings-stepper {
-  display: inline-flex; align-items: center; border: 1px solid #6e604b; border-radius: 9px;
-  background: #1c1916; overflow: hidden;
+  display: inline-flex; align-items: center; border-radius: 10px; overflow: hidden;
+  background: var(--ui-well); box-shadow: inset 0 0 0 1px var(--ui-edge);
 }
 .reading-help .settings-stepper button {
-  min-width: 34px; min-height: 30px; padding: 0; border: 0; border-radius: 0; background: transparent; font-size: 16px;
+  min-width: 34px; min-height: 30px; padding: 0; border-radius: 0; background: transparent; box-shadow: none; font-size: 16px;
 }
 .reading-help .settings-stepper button:focus-visible { outline-offset: -2px; }
 .settings-stepper output {
   min-width: 54px; padding: 0 4px; text-align: center; font-variant-numeric: tabular-nums;
-  border-left: 1px solid #6e604b80; border-right: 1px solid #6e604b80; line-height: 30px;
+  border-left: 1px solid var(--ui-line); border-right: 1px solid var(--ui-line); line-height: 30px;
 }
 .reading-help .settings-link {
-  min-width: 0; min-height: 30px; padding: 0 6px; border: 0; background: none; color: #e0bd86;
+  min-width: 0; min-height: 30px; padding: 0 6px; background: none; box-shadow: none; color: var(--ui-lamp);
 }
-.reading-help .settings-link:hover:not(:disabled) { background: none; color: #f3d3a2; }
+.reading-help .settings-link:hover:not(:disabled) { background: none; color: #f8dcae; }
+.reading-help .settings-link:disabled { color: var(--ui-ink-3); opacity: .7; }
 
 /* Volume: a slider and what it is set to; dimmed, not disabled, while the sounds are off. */
 .reading-help #writingVolume { width: min(190px, 46vw); height: 24px; margin: 0; }
@@ -68,9 +75,9 @@
 .settings-dialog.sound-off #writingVolume, .settings-dialog.sound-off #writingVolumeValue { opacity: .5; }
 
 .settings-path {
-  display: block; overflow-wrap: anywhere; color: #cbbda6;
+  display: block; overflow-wrap: anywhere; color: var(--ui-ink-2);
   font: 12px/1.45 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 }
-.reading-help .settings-aside { margin: 0 0 12px; font-size: 12px; color: #a99d8b; }
+.reading-help .settings-aside { margin: 0 0 12px; font-size: 12px; color: var(--ui-ink-3); }
 .reading-help .settings-feedback { margin: 0 0 10px; }
 .reading-help .settings-feedback:empty { display: none; }

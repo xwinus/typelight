@@ -3,17 +3,20 @@
   max-width: min(28ch, 34vw); margin: -8px 0; padding: 8px 6px;
   overflow: hidden; text-overflow: ellipsis; color: rgba(243,231,207,.72);
 }
-.hud .doc-name.untitled { font-style: italic; color: rgba(236,214,178,.46); }
+.hud .doc-name.untitled { font-style: italic; color: rgba(236,214,178,.46); }    /* (web: the toolbar's own typewriter colours) */
 .hud .doc-name:hover { color: rgba(255,232,196,.95); text-decoration: underline dotted 1px; text-underline-offset: .22em; }
 .rename-text-dialog { width: min(440px, calc(100vw - 32px)); }
-.rename-text-dialog label { margin-top: 16px; }
+.rename-text-dialog label { margin-top: 16px; color: var(--ui-ink-3); font-size: 12px; }
 .rename-text-dialog input[type="text"] {
   width: 100%; height: auto; min-height: 42px; box-sizing: border-box; padding: 9px 12px;
-  border: 1px solid #8b795e; border-radius: 8px; background: #171411; color: #f1e7d6;
-  font: inherit;
+  border: 0; border-radius: 10px; background: var(--ui-well); color: var(--ui-ink);
+  box-shadow: inset 0 0 0 1px var(--ui-edge), inset 0 1px 2px rgba(0, 0, 0, .25); font: inherit; outline: none;
 }
-.rename-text-dialog input[aria-invalid="true"] { border-color: #eda98c; }
-.rename-text-dialog #renameTextError { color: #ffc9ad; }
+.rename-text-dialog input[type="text"]:focus-visible {
+  box-shadow: inset 0 0 0 1px rgba(243, 205, 146, .7), 0 0 0 3px rgba(243, 205, 146, .18);
+}
+.rename-text-dialog input[aria-invalid="true"] { box-shadow: inset 0 0 0 1px var(--ui-danger); }
+.rename-text-dialog #renameTextError { color: var(--ui-danger); }
 .rename-text-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 @media (max-width: 619px) {         /* narrow: the text's own name takes the place of the app's */
   .hud .brand .name { display: none; }

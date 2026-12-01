@@ -41,11 +41,36 @@
     ' stroke-width="1.4" stroke-linecap="round"><path d="M2 4h3.6M9.4 4H14M2 8h7.6M13.4 8H14M2 12h1.6M7.4 12H14"/>' +
     '<circle cx="7.5" cy="4" r="1.9"/><circle cx="11.5" cy="8" r="1.9"/><circle cx="5.5" cy="12" r="1.9"/></svg>';
 
+  // What had focus when a dialog opened, and whether to ring it again: focus goes back there on
+  // closing, ringed only if the dialog was opened from the keyboard while it showed its ring
+  // (a click leaves no ring, however the dialog is closed).
+  let lastInput = 'pointer';
+  function focusOrigin() {
+    const element = document.activeElement;
+    return [element, lastInput === 'keyboard' && Boolean(element?.matches?.(':focus-visible'))];
+  }
+  // Focus goes back without its ring (browsers ring it after Escape, or after any programmatic
+  // focus once a key was pressed) until a key is pressed there, or focus moves on.
+  function restoreFocus(element, ringed) {
+    element.focus({ preventScroll: true });
+    if (ringed || document.activeElement !== element) return;
+    element.dataset.quietFocus = '';
+    const clear = () => {
+      delete element.dataset.quietFocus;
+      element.removeEventListener('blur', clear);
+      window.removeEventListener('keydown', clear, true);
+    };
+    element.addEventListener('blur', clear);
+    window.addEventListener('keydown', clear, true);
+  }
+
   const CROSS = '<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false" fill="none" stroke="currentColor"' +
     ' stroke-width="1.5" stroke-linecap="round"><path d="M3 3l6 6M9 3l-6 6"/></svg>';
 
   function install({ state, save, measure, desktop, demo = false, focusWriting, changed = () => {}, opened = () => {} }) {
     const root = document.documentElement;
+    window.addEventListener('pointerdown', () => { lastInput = 'pointer'; }, true);
+    window.addEventListener('keydown', () => { lastInput = 'keyboard'; }, true);
     const mac = /Mac|iPhone|iPad/.test(navigator.platform || '');
     const tips = cornerTips({ desktop: Boolean(desktop), mac });
     const panels = [];
@@ -65,19 +90,21 @@
       const heading = `<h1 id="${id}Title">${title}</h1>`;
       dialog.innerHTML = `
         <div class="reading-help-heading${mac ? ' close-first' : ''}">${mac ? close + heading : heading + close}</div>${html}`;
-      let returnFocus = null;
+      let returnFocus = null, ringBack = false;
       const item = {
         button, dialog,
         open() {
           for (const other of panels) if (other !== item && other.dialog.open) other.dialog.close();
-          if (!dialog.open) { returnFocus = document.activeElement; dialog.showModal(); }
+          if (!dialog.open) { [returnFocus, ringBack] = focusOrigin(); dialog.showModal(); }
           return true;
         },
       };
       button.addEventListener('click', item.open);
       dialog.querySelector('#' + closeId).addEventListener('click', () => dialog.close());
       dialog.addEventListener('close', () => {
-        if (returnFocus?.isConnected && !returnFocus.closest('[inert]') && !returnFocus.disabled) returnFocus.focus({ preventScroll: true });
+        if (returnFocus?.isConnected && !returnFocus.closest('[inert]') && !returnFocus.disabled) {
+          restoreFocus(returnFocus, ringBack);
+        }
         else focusWriting();
       });
       panels.push(item);
@@ -145,7 +172,7 @@
     return { command, refresh: sync, initialize: () => zoom(null, true) };
   }
 
-  const api = { preferences, nextZoom, documentName, saveAnnouncements, cornerTips, install };
+  const api = { preferences, nextZoom, documentName, saveAnnouncements, cornerTips, focusOrigin, restoreFocus, install };
   if (typeof module !== 'undefined') module.exports = api;
   else window.TypelightAccessibility = api;
 })();

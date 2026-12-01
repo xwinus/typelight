@@ -1,0 +1,88 @@
+/* The interface's materials: smoked glass lit by the desk lamp.
+   One accent, the lamp's light, marks what is on, chosen, or about to act; everything
+   else is warm grey in three strengths of ink. Names carry the --ui- prefix: the page
+   already uses --ink (the typewriter's) and --lamp (its brightness). */
+:root {
+  --ui-font: system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* glass */
+  --ui-glass: rgba(30, 26, 22, .66);
+  --ui-glass-solid: #24201c;                       /* where transparency is not wanted */
+  --ui-sheen:
+    radial-gradient(120% 70% at 50% -10%, rgba(255, 214, 150, .12), transparent 60%),
+    linear-gradient(170deg, rgba(255, 248, 235, .07), rgba(255, 248, 235, 0) 45%);
+  --ui-blur: blur(34px) saturate(1.5) brightness(.92);
+  --ui-rim: rgba(255, 246, 230, .15);
+  --ui-shadow: inset 0 1px 0 rgba(255, 250, 240, .24), inset 0 -1px 0 rgba(0, 0, 0, .25),
+    0 30px 80px rgba(0, 0, 0, .42), 0 3px 10px rgba(0, 0, 0, .28);
+  --ui-scrim: rgba(10, 8, 6, .3);
+
+  /* surfaces inside the glass */
+  --ui-fill: rgba(255, 244, 226, .055);
+  --ui-fill-hover: rgba(255, 244, 226, .11);
+  --ui-fill-strong: rgba(255, 244, 226, .16);
+  --ui-well: rgba(0, 0, 0, .24);                   /* fields and tracks, set into the glass */
+  --ui-edge: rgba(255, 246, 230, .08);             /* the hairline round a fill */
+  --ui-line: rgba(255, 244, 226, .08);             /* between rows */
+
+  /* ink */
+  --ui-ink: #f4eee5;
+  --ui-ink-2: rgba(244, 238, 229, .74);
+  --ui-ink-3: rgba(244, 238, 229, .6);
+
+  /* the lamp */
+  --ui-lamp: #f3cd92;
+  --ui-lamp-deep: #e2ad62;
+  --ui-lamp-ink: #24190d;                          /* text on the lamp's colour */
+  --ui-lamp-soft: rgba(243, 205, 146, .16);
+  --ui-lamp-line: rgba(243, 205, 146, .32);
+  --ui-lamp-glow: rgba(243, 205, 146, .26);
+
+  --ui-danger: #f2a98a;
+}
+
+/* The glass itself, for dialogs, Find, and tooltips. */
+.reading-help, .version-history, .hud .find, .tool-help {
+  background: var(--ui-sheen), var(--ui-glass);
+  -webkit-backdrop-filter: var(--ui-blur);
+  backdrop-filter: var(--ui-blur);
+  border: 1px solid var(--ui-rim);
+  box-shadow: var(--ui-shadow);
+  color: var(--ui-ink);
+  color-scheme: dark;
+}
+.tool-help { box-shadow: inset 0 1px 0 rgba(255, 250, 240, .2), 0 8px 24px rgba(0, 0, 0, .4); }
+.reading-help::backdrop, .version-history::backdrop {
+  background: var(--ui-scrim); -webkit-backdrop-filter: blur(1.5px); backdrop-filter: blur(1.5px);
+}
+
+/* A plain button on glass, and the one that acts (lit by the lamp). */
+.ui-button, .reading-help button, .version-history button, .version-history select {
+  border: 0; background: var(--ui-fill); color: var(--ui-ink);
+  box-shadow: inset 0 0 0 1px var(--ui-edge);
+}
+.ui-button:hover:not(:disabled), .reading-help button:hover:not(:disabled),
+.version-history button:hover:not(:disabled) { background: var(--ui-fill-hover); }
+.reading-help .ui-primary, .version-history .ui-primary, .hud .find .ui-primary {
+  background: linear-gradient(180deg, var(--ui-lamp), var(--ui-lamp-deep)); color: var(--ui-lamp-ink); font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 0 18px var(--ui-lamp-glow);
+}
+.reading-help .ui-primary:hover:not(:disabled), .version-history .ui-primary:hover:not(:disabled),
+.hud .find .ui-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #f8d8a6, #e8b672); color: var(--ui-lamp-ink);
+}
+.reading-help :focus-visible, .version-history :focus-visible, .hud .find button:focus-visible,
+.reading-help-button:focus-visible {
+  outline: 2px solid var(--ui-lamp); outline-offset: 2px;
+}
+
+/* Focus given back after a dialog opened with the pointer: no ring until a key is pressed
+   (see restoreFocus in editor/accessibility.js). */
+[data-quiet-focus]:focus-visible, [data-quiet-focus]:focus-visible::before { outline: none !important; }
+
+@media (prefers-reduced-transparency: reduce) {
+  .reading-help, .version-history, .hud .find, .tool-help {
+    background: var(--ui-glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .reading-help::backdrop, .version-history::backdrop { background: rgba(10, 8, 6, .82); backdrop-filter: none; }
+}

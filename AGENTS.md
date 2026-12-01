@@ -16,7 +16,7 @@ Typelight has a dependency-free static web editor and one Electron desktop imple
 Asset generation requires Python 3.9+ and `ffmpeg`. Web development needs no build step or package installation. Desktop development requires Node.js 22+ and npm; end users need neither.
 
 ## Coding Style & Naming Conventions
-Use English for code and comments. Match existing two-space JavaScript/CSS indentation and four-space Python indentation. Use camelCase for JavaScript functions, snake_case for Python functions, and UPPER_SNAKE_CASE for constants. JavaScript uses semicolons and predominantly single-quoted strings. Reuse existing helpers and CSS custom properties before adding alternatives.
+Use English for code and comments. Match existing two-space JavaScript/CSS indentation and four-space Python indentation. Use camelCase for JavaScript functions, snake_case for Python functions, and UPPER_SNAKE_CASE for constants. JavaScript uses semicolons and predominantly single-quoted strings. Reuse existing helpers and CSS custom properties before adding alternatives; interface colours and the glass material are the `--ui-*` tokens in `editor/theme.css` (the page's own `--ink` and `--lamp` mean other things), and motion lives in `editor/motion.css`.
 
 Keep new files focused and under 500 lines; extract cohesive modules when extending the oversized `index.html`. Preserve static deployment. Consult Context7 for current stable versions and documented APIs before introducing libraries.
 

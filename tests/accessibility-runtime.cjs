@@ -86,6 +86,8 @@ async function checkAccessibility(window, runtime, watchErrors) {
   await key('Escape');
   assert.equal(await evaluate("document.getElementById('readingHelp').open"), false);
   assert.equal(await active(), 'bHelp');
+  assert.notEqual(await evaluate("getComputedStyle(document.getElementById('bHelp')).outlineStyle"), 'none',
+    'A dialog opened from the keyboard gives focus back with its ring');
 
   await focus('bSettings'); await key('Return');
   assert.equal(await evaluate("document.getElementById('settingsDialog').open"), true);
@@ -147,6 +149,9 @@ async function checkAccessibility(window, runtime, watchErrors) {
     assert.equal(await evaluate("document.getElementById('readingHelp').open"), true, 'Clicking Help opens its dialog');
     await key('Escape');
     assert.equal(await evaluate("document.getElementById('readingHelp').open"), false);
+    assert.equal(await active(), 'bHelp');
+    assert.equal(await evaluate("getComputedStyle(document.getElementById('bHelp')).outlineStyle"), 'none',
+      'A dialog opened by clicking leaves no focus ring when it closes, even by Escape');
   };
   await checkHelp(1);
   await runtime.command('zoomOut'); await pause();

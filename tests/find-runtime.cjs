@@ -65,12 +65,14 @@ async function checkFind(window, command) {
   window.setSize(900, 580);
   window.webContents.setZoomFactor(2);
   await new Promise(resolve => setTimeout(resolve, 100));
+  // (measured once its transitions have settled: see editor/motion.css)
+  await evaluate(`Promise.all(document.getElementById('find').getAnimations({ subtree: true }).map(a => a.finished.catch(() => {})))`);
   const bounds = await evaluate(`(() => {
     const r = document.getElementById('find').getBoundingClientRect();
     return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: innerWidth, height: innerHeight };
   })()`);
   assert.ok(bounds.left >= -1 && bounds.right <= bounds.width + 1 && bounds.top >= -1 && bounds.bottom <= bounds.height + 1,
-    'Find and replace stays within the viewport at 200% zoom');
+    'Find and replace stays within the viewport at 200% zoom: ' + JSON.stringify(bounds));
   window.webContents.setZoomFactor(1);
   window.setSize(1180, 820);
   await evaluate('document.getElementById("findClose").click()');

@@ -49,7 +49,7 @@
         <p id="renameTextError" role="alert"></p>
         <div class="rename-text-actions">
           <button type="button" id="cancelCurrentTitle">Cancel</button>
-          <button type="submit" id="saveCurrentTitle">Save name</button>
+          <button type="submit" class="ui-primary" id="saveCurrentTitle">Save name</button>
         </div>
       </form>`;
     document.body.appendChild(dialog);
@@ -58,7 +58,7 @@
     const enabled = settings.querySelector('#writingSoundEnabled');
     const input = dialog.querySelector('#currentTitleInput');
     const error = dialog.querySelector('#renameTextError');
-    let returnFocus = null, writingSelection = null;
+    let returnFocus = null, ringBack = false, writingSelection = null;
 
     function paintName() {
       const shown = displayName(state.title);
@@ -75,7 +75,7 @@
     }
     function openRename() {
       if (dialog.open) return true;
-      returnFocus = document.activeElement;
+      [returnFocus, ringBack] = globalThis.TypelightAccessibility?.focusOrigin?.() ?? [document.activeElement, false];
       const writing = document.getElementById('ta');
       writingSelection = writing ? { value: writing.value, start: writing.selectionStart,
         end: writing.selectionEnd, direction: writing.selectionDirection } : null;
@@ -114,7 +114,8 @@
     });
     dialog.addEventListener('close', () => {
       if (returnFocus?.isConnected && !returnFocus.closest('[inert]') && !returnFocus.disabled) {
-        returnFocus.focus({ preventScroll: true });
+        const restore = globalThis.TypelightAccessibility?.restoreFocus;
+        if (restore) restore(returnFocus, ringBack); else returnFocus.focus({ preventScroll: true });
       } else focusWriting();
       const writing = document.getElementById('ta');
       if (writingSelection && writing?.value === writingSelection.value) {

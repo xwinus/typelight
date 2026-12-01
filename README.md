@@ -96,7 +96,9 @@ offer it can install it as an app.
   where both buttons sit in the title bar, opposite the window's own buttons). Even reading light removes shading and distressed ink
   for clearer text and selection. Lighting fades smoothly in both directions;
   dialogs, Find, and its replacement controls ease in and out as well
-  (`editor/motion.css`). Reduced motion makes all of these immediate. "Reading" in the menu (Alt/Control+R, and
+  (`editor/motion.css`). Reduced motion makes all of these immediate. Dialogs,
+  Find, and tooltips are smoked glass lit by the lamp, with the lamp's colour
+  as the one accent (`editor/theme.css`); reduced transparency makes them opaque. "Reading" in the menu (Alt/Control+R, and
   Cmd/Ctrl+Shift+R in the desktop app) switches it too. Size controls offer 75–200% scaling: the whole
   interface on desktop, text on the web. Cmd/Ctrl+Plus, Minus, and 0 adjust or
   reset it. Reading preferences are remembered outside demo mode.

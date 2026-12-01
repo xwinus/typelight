@@ -18,13 +18,13 @@
     <pre id="historyPreview" tabindex="0" aria-label="Preview of the selected text"></pre>
     <p id="historyStatus" role="status" aria-live="polite"></p>
     <p id="historyError" role="alert"></p>
-    <footer><button type="button" id="historyRefresh">Refresh versions</button><button type="button" id="historyRestore" disabled>Restore as a new copy</button></footer>`;
+    <footer><button type="button" id="historyRefresh">Refresh versions</button><button type="button" class="ui-primary" id="historyRestore" disabled>Restore as a new copy</button></footer>`;
   document.body.appendChild(dialog);
   const el = id => dialog.querySelector('#' + id);
   const versions = el('historySnapshots'), documents = el('historyDocuments');
   const preview = el('historyPreview'), details = el('historyDetails');
   const restore = el('historyRestore'), refresh = el('historyRefresh');
-  let generation = 0, revision = '', restoring = false, returnFocus = null;
+  let generation = 0, revision = '', restoring = false, returnFocus = null, ringBack = false;
   let rows = [], restored = false;
   const formatDate = value => Number.isFinite(value) && value > 0 ? new Date(value).toLocaleString() : 'Date unknown';
   const option = (value, text) => {
@@ -119,7 +119,10 @@
   dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
   dialog.addEventListener('close', () => {
     generation++;
-    if (returnFocus?.isConnected && !returnFocus.closest('[inert]')) returnFocus.focus({ preventScroll: true });
+    if (returnFocus?.isConnected && !returnFocus.closest('[inert]')) {
+      const restore = window.TypelightAccessibility?.restoreFocus;
+      if (restore) restore(returnFocus, ringBack); else returnFocus.focus({ preventScroll: true });
+    }
     else document.getElementById('ta')?.focus({ preventScroll: true });
   });
   dialog.addEventListener('keydown', event => event.stopPropagation());
@@ -144,7 +147,7 @@
   window.typelightHistory = Object.freeze({
     async open() {
       if (dialog.open) { el('historyClose').focus(); return; }
-      returnFocus = document.activeElement;
+      [returnFocus, ringBack] = window.TypelightAccessibility?.focusOrigin?.() ?? [document.activeElement, false];
       dialog.showModal();
       await load();
     },
