@@ -27,10 +27,17 @@
   kept.append(backup);
   actions.append(heading, folder, kept);
   document.getElementById('drawer').prepend(actions);
+  // The toolbar keeps what is reached for while writing, in three groups: the texts (drawer,
+  // pages, a new one), finding, and the room (even light, sound). Opening and exporting files
+  // and the lamp's brightness live in the menus and Settings; their buttons stay, out of sight,
+  // so the menus, shortcuts, and menu letters still work them.
   const nav = document.getElementById('hud').querySelector('nav');
-  for (const id of ['bDrawer', 'bPages', 'bNew', 'bOpen', 'bSave', 'bFind', 'bLamp', 'bRead', 'bSound']) {
-    nav.append(document.getElementById(id));
-  }
+  for (const id of ['bDrawer', 'bPages', 'bNew', 'bFind', 'bRead', 'bSound']) nav.append(document.getElementById(id));
+  const offToolbar = document.createElement('span');
+  offToolbar.className = 'off-toolbar';
+  offToolbar.hidden = true;
+  offToolbar.append(...['bOpen', 'bSave', 'bLamp'].map(id => document.getElementById(id)));
+  document.body.append(offToolbar);
   const status = document.createElement('span');
   status.className = 'desktop-status';
   status.setAttribute('role', 'img');

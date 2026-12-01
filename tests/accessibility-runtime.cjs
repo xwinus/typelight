@@ -218,12 +218,12 @@ async function checkAccessibility(window, runtime, watchErrors) {
   win.webContents.focus();
 
   // A real hover path crosses the gap onto the tooltip; Escape dismisses it without moving focus.
-  const button = await evaluate(`(() => {const r=document.getElementById('bSave').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()`);
+  const button = await evaluate(`(() => {const r=document.getElementById('bNew').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()`);
   await focus('ta');
   win.webContents.sendInputEvent({type:'mouseMove',x:Math.round(button.x),y:Math.round(button.y)});
   await pause(80);
   const tip=await evaluate(`(() => {const t=document.getElementById('toolHelp'),r=t.getBoundingClientRect();return {hidden:t.hidden,text:t.textContent,x:r.x+r.width/2,y:r.y+r.height/2};})()`);
-  assert.equal(tip.hidden,false); assert.match(tip.text,/separate copy/);
+  assert.equal(tip.hidden,false); assert.match(tip.text,/blank sheet/);
   win.webContents.sendInputEvent({type:'mouseMove',x:Math.round(tip.x),y:Math.round(tip.y)});
   await pause(250);
   assert.equal(await evaluate("document.getElementById('toolHelp').hidden"),false,'Tooltip remains while hovered');
@@ -232,7 +232,7 @@ async function checkAccessibility(window, runtime, watchErrors) {
   assert.equal(await evaluate("document.getElementById('toolHelp').hidden"),true);
   assert.equal(await active(),'ta');
   assert.deepEqual(await evaluate("[document.getElementById('ta').selectionStart,document.getElementById('ta').selectionEnd]"),selection);
-  await evaluate("document.getElementById('bSave').focus()"); await pause();
+  await evaluate("document.getElementById('bNew').focus()"); await pause();
   assert.equal(await evaluate("document.getElementById('toolHelp').hidden"),false,'Keyboard focus reveals the same help');
 
   const announcement = detail => evaluate(`window.dispatchEvent(new CustomEvent('typelight:state',{detail:${JSON.stringify(detail)}}))`);

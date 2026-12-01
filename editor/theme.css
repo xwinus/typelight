@@ -41,6 +41,9 @@
   --ui-danger: #f2a98a;
 }
 
+/* Over the evenly lit sheet the glass would turn grey: there it is a shade deeper. */
+:root.reading-mode { --ui-glass: rgba(30, 26, 22, .84); }
+
 /* The glass itself, for dialogs, Find, and tooltips. */
 .reading-help, .version-history, .hud .find, .tool-help {
   background: var(--ui-sheen), var(--ui-glass);

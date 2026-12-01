@@ -22,15 +22,22 @@ production architecture; there is one desktop implementation to maintain.
 
 ## Toolbar interaction contract
 
-The primary palette always shows eight tools in the same order and with equal
-spacing: Drawer, Pages, New Text, Open, Save a Copy, Find, Lamp, and Sound.
-Opening another view must not resize the palette, move a target, hide an icon,
-or change an action's meaning. Pages remains visible but disabled for a
-single-page document; its accessible label explains why. New Text and Save a
-Copy work from the drawer as well as the editor. The drawer header shows the
-library summary and a button that opens the texts folder; the portable library
-backup lives in the File menu, never in place of Save a Copy. Tests enforce
-both position stability and the absence of empty icon slots.
+The primary palette always shows six tools in the same order, in three groups
+divided by hairlines: the texts (Drawer, Pages, New Text), Find, and the room
+(Even Reading Light, Sound). Icons are evenly spaced within a group. What is
+open or on is lit in the lamp's colour. Open, Save a Copy, and the lamp's
+brightness are in the File and View menus (Cmd/Ctrl+O, Cmd/Ctrl+Shift+S,
+Cmd/Ctrl+Shift+L) and Settings, not on the palette; their menu letters still
+work. Opening another view must not resize the palette, move a target, hide an
+icon, or change an action's meaning. Pages remains visible but disabled for a
+single-page document; its accessible label explains why. New Text works from
+the drawer as well as the editor. The drawer header shows the library summary
+and a button that opens the texts folder; the portable library backup lives in
+the File menu. While you write, the palette steps back to a third of its
+strength and stays clickable; moving the pointer, hovering it, or giving it
+keyboard focus brings it forward, and it stays forward while Find is open or a
+save has failed. Tests enforce position stability, the absence of empty icon
+slots, and the quiet state.
 
 ## Writing controls
 
@@ -309,9 +316,11 @@ This opt-in command requires local Git history containing revision
 It archives that previous source into a temporary directory, runs it to edit
 and save a seeded library, then opens copies with the current application.
 It never reads personal documents or changes the working checkout. No packages
-are downloaded and no GitHub Actions runs are started; CI does not run it.
+are downloaded (the `electron` package may fetch its own missing binary) and no
+GitHub Actions runs are started; CI does not run it.
 
-Verified on the development Mac on 2026-11-25:
+Verified on the development Mac on 2026-11-25, and again on 2026-12-01 after
+each text became its own file in the drawer folder:
 - Old → current → restart preserves Unicode text, titles, drawer IDs (including
   distinct documents with identical text), discarded texts, preferences, zoom,
   existing snapshots, and recovered originals.

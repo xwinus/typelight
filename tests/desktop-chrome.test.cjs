@@ -12,7 +12,7 @@ function chrome() {
   const desk = { append(element) { this.stamp = element; } };
   const nav = { children: [], append(element) { this.children.push(element); } };
   const document = {
-    body: { append() {} }, documentElement: { dataset: {} },
+    body: { appended: [], append(...children) { this.appended.push(...children); } }, documentElement: { dataset: {} },
     createElement() {
       const element = { dataset: {}, append(...children) { this.children = children; },
         getAttribute(key) { return this[key] ?? null; },
@@ -51,7 +51,23 @@ test('saved state keeps an accessible description beside the word count', () => 
   assert.equal(kept.hidden, true);
   assert.equal(kept.children[0], ui.document.getElementById('bBackup'));
   assert.deepEqual(ui.document.getElementById('hud').querySelector('nav').children.map(b => b.id),
-    ['bDrawer', 'bPages', 'bNew', 'bOpen', 'bSave', 'bFind', 'bLamp', 'bRead', 'bSound']);
+    ['bDrawer', 'bPages', 'bNew', 'bFind', 'bRead', 'bSound']);
+});
+
+test('file and lamp tools leave the toolbar but stay reachable from the menus', () => {
+  const ui = chrome();
+  const offToolbar = ui.document.body.appended.find(element => element.className === 'off-toolbar');
+  assert.ok(offToolbar, 'The tools moved off the toolbar are kept in the page');
+  assert.equal(offToolbar.hidden, true);
+  assert.deepEqual(offToolbar.children.map(b => b.id), ['bOpen', 'bSave', 'bLamp']);
+});
+
+test('no tool is both on the toolbar and kept off it', () => {
+  const ui = chrome();
+  const shown = ui.document.getElementById('hud').querySelector('nav').children.map(b => b.id);
+  const kept = ui.document.body.appended.find(element => element.className === 'off-toolbar').children.map(b => b.id);
+  assert.equal(shown.filter(id => kept.includes(id)).length, 0);
+  assert.equal(new Set([...shown, ...kept]).size, 9, 'Every one of the nine tools is somewhere');
 });
 
 test('an unnamed text can show pending save status without a permanent second line', () => {

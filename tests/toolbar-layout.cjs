@@ -7,7 +7,7 @@ async function checkToolbarStability(window, command) {
       const r = element.getBoundingClientRect();
       return { x: r.x, y: r.y, width: r.width, height: r.height };
     };
-    return Object.fromEntries(['hud', 'bDrawer', 'bPages', 'bNew', 'bOpen', 'bSave', 'bFind', 'bLamp', 'bRead', 'bSound']
+    return Object.fromEntries(['hud', 'bDrawer', 'bPages', 'bNew', 'bFind', 'bRead', 'bSound']
       .map(id => [id, box(document.getElementById(id))]));
   })()`);
   const baseline = await bounds();
@@ -20,15 +20,17 @@ async function checkToolbarStability(window, command) {
   })()`);
   const editorCount = await evaluate('document.getElementById("count").textContent');
   assert.equal(editorCount, counts.words + (counts.words === 1 ? ' word' : ' words'));
-  const tools = ['bDrawer', 'bPages', 'bNew', 'bOpen', 'bSave', 'bFind', 'bLamp', 'bRead', 'bSound'];
+  // Texts | find | the room; opening, exporting, and the lamp are in the menus and Settings.
+  const tools = ['bDrawer', 'bPages', 'bNew', 'bFind', 'bRead', 'bSound'];
   const visibleTools = () => evaluate(`Array.from(document.querySelectorAll('#hud nav button'))
     .filter(b => !b.hidden).sort((a,b) => a.getBoundingClientRect().x - b.getBoundingClientRect().x).map(b => b.id)`);
   assert.deepEqual(await visibleTools(), tools, 'Every primary action has a visible icon, with no reserved holes');
   assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('#hud nav button'), b => b.id)"), tools,
     'Keyboard and accessibility order must match the visual order');
-  for (let i = 1; i < tools.length; i++) {
-    assert.equal(baseline[tools[i]].x - baseline[tools[i - 1]].x, 40, 'Every icon has the same spacing');
-  }
+  const steps = tools.slice(1).map((id, i) => baseline[id].x - baseline[tools[i]].x);
+  assert.deepEqual(steps, [40, 40, 53, 53, 40], 'Icons are evenly spaced within groups, with a hairline between groups');
+  assert.equal(await evaluate(`['bOpen', 'bSave', 'bLamp'].every(id => document.getElementById(id).offsetParent === null)`), true,
+    'File and lamp tools are off the toolbar');
   assert.equal(await evaluate('document.getElementById("bPages").disabled'), true,
     'Single-page documents keep a visible, disabled page overview');
   await command('bPages');
@@ -94,6 +96,24 @@ async function checkToolbarStability(window, command) {
   await evaluate(`window.dispatchEvent(new CustomEvent('typelight:state', {
     detail: { error: '', saving: false, title: 'Test' }
   }))`);
+
+  // Writing quiets the toolbar; it stays usable, and the pointer brings it back.
+  const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const opacity = () => evaluate("Number(getComputedStyle(document.getElementById('hud')).opacity)");
+  const written = await evaluate("document.getElementById('ta').value");
+  const write = value => evaluate(`{ const t = document.getElementById('ta'); t.focus(); t.value = ${JSON.stringify(value)};
+    t.setSelectionRange(t.value.length, t.value.length); t.dispatchEvent(new Event('input')); }`);
+  await write(written + ' quiet');
+  await pause(700);
+  assert.ok(await opacity() < .5, 'Writing quiets the toolbar');
+  assert.equal(await evaluate("getComputedStyle(document.getElementById('hud')).pointerEvents"), 'auto',
+    'A quiet toolbar can still be clicked');
+  await write(written);                    // (the text as it was, for the checks that follow)
+  await pause(700);
+  window.webContents.sendInputEvent({ type: 'mouseMove', x: 300, y: 300 });
+  await pause(400);
+  assert.equal(await opacity(), 1, 'Moving the pointer brings the toolbar back: ' +
+    await evaluate("document.getElementById('hud').className"));
 }
 
 module.exports = { checkToolbarStability };
