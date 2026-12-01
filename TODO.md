@@ -32,6 +32,10 @@ The items below retain the detailed prototype notes.
 
 ## To check
 
+- [x] Verify old-to-current library upgrades, failed first save and retry,
+      interrupted writes, and safe downgrade refusal on the development Mac.
+      Run `npm run test:upgrade`; macOS installer tests also cover interrupted
+      replacement and rollback failure. See DESKTOP.md for scope and limits.
 - [x] Measure long-text and populated-drawer workloads on the development Mac,
       including key input, replace all, snapshots, save integrity, and retained
       memory. Run `npm run test:performance`; see DESKTOP.md for results and limits.

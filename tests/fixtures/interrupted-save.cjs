@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { LibraryStore } = require('../../desktop/electron/library-store.cjs');
 
-const [directory, stage] = process.argv.slice(2);
+const [directory, stage, mode] = process.argv.slice(2);
 const store = new LibraryStore(directory);
 const open = fs.openSync, write = fs.writeFileSync, rename = fs.renameSync;
 let primaryDescriptor;
@@ -33,5 +33,12 @@ fs.renameSync = (from, to) => {
   return result;
 };
 
-store.replace({ 'typelight.text': 'Replacement after interrupted save 🐎' });
+if (mode === 'upgrade') {
+  store.patch({
+    'typelight.text': 'Replacement after interrupted save 🐎',
+    'typelight.document': JSON.stringify({ id: 'upgraded-draft', anchor: 2, caret: 8, view: 1 }),
+  });
+} else {
+  store.replace({ 'typelight.text': 'Replacement after interrupted save 🐎' });
+}
 throw new Error('The interruption checkpoint was not reached.');

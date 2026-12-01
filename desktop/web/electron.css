@@ -18,8 +18,14 @@
   .electron .desk-mark { display: none; }
 }
 .electron .window-drag {
-  position: fixed; inset: 0 0 auto; height: 36px; z-index: 20;
+  --z: var(--ui-zoom, 1);
+  /* Keep Help outside native drag rectangles; DOM stacking alone does not protect clicks. */
+  position: fixed; inset: 0 calc(48px / var(--z)) auto 0;
+  height: calc(36px / var(--z)); z-index: 20;
   -webkit-app-region: drag; app-region: drag;
+}
+.electron:not([data-platform='darwin']) .window-drag {
+  left: calc(40px / var(--z)); right: 0;
 }
 /* Help is window chrome: in the title bar, centred on the row of the window's own buttons and
    as far from the other edge as they are from theirs. Their centre is 24.75pt from the left and

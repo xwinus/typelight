@@ -90,15 +90,36 @@ async function checkAccessibility(window, runtime, watchErrors) {
   // as they are from the left, at any interface size; nothing drags the window from under it.
   const checkHelp = async zoom => {
     const spot = await evaluate(`(() => { const r=document.getElementById('bHelp').getBoundingClientRect();
+      const drag=document.querySelector('.window-drag').getBoundingClientRect();
       const x=r.left+r.width/2, y=r.top+r.height/2;
-      return { right:innerWidth-x, top:y, hit:document.elementFromPoint(x,y)?.id }; })()`);
+      return { x, right:innerWidth-x, top:y, hit:document.elementFromPoint(x,y)?.id,
+        overlap: Math.min(r.right,drag.right)>Math.max(r.left,drag.left) &&
+          Math.min(r.bottom,drag.bottom)>Math.max(r.top,drag.top),
+        dragWidth:drag.width, dragHit:getComputedStyle(document.querySelector('.window-drag')).webkitAppRegion,
+        buttonDrag:getComputedStyle(document.getElementById('bHelp')).webkitAppRegion }; })()`);
     assert.equal(spot.hit, 'bHelp', 'Help is not under the window drag area');
+    // DOM hit testing and injected input bypass macOS window dragging. Check its geometry too.
+    assert.equal(spot.overlap, false, 'Native drag region must not cover any part of Help');
+    assert.equal(spot.buttonDrag, 'no-drag');
+    assert.equal(spot.dragHit, 'drag');
+    assert.ok(spot.dragWidth * zoom > 700, 'The remaining title bar still moves the window');
     if (process.platform === 'darwin') {
       assert.ok(Math.abs(spot.top * zoom - 22.5) < 0.6 && Math.abs(spot.right * zoom - 24.75) < 0.6,
         'Help mirrors the traffic lights: ' + JSON.stringify(spot));
     }
+    win.webContents.focus();
+    const point = { x: Math.round(spot.x * zoom), y: Math.round(spot.top * zoom), button: 'left', clickCount: 1 };
+    win.webContents.sendInputEvent({ type: 'mouseDown', ...point });
+    win.webContents.sendInputEvent({ type: 'mouseUp', ...point });
+    await pause();
+    assert.equal(await evaluate("document.getElementById('readingHelp').open"), true, 'Clicking Help opens its dialog');
+    await key('Escape');
+    assert.equal(await evaluate("document.getElementById('readingHelp').open"), false);
   };
   await checkHelp(1);
+  await runtime.command('zoomOut'); await pause();
+  await checkHelp(.75);
+  await runtime.command('zoomReset'); await pause();
   await checkReadingAnimation(win, runtime.command);
 
   // The toolbar switches the even reading light too, and the native menu follows it.

@@ -114,6 +114,21 @@ On macOS, run:
 ./install.sh
 ```
 
+The installer opens with a sheet of paper lit by the lamp's warm pool, with the
+type head on its rail under the typed line. In a terminal, each step then
+appears as one animated line that settles into a checklist mark. The source
+build shows a brass progress rail with a percentage and its current phase,
+estimated from electron-builder's milestones; npm and electron-builder output is
+written to a temporary log instead of the terminal. If the build fails, the
+installer prints the log's last lines and keeps the full log, naming its path.
+True-color terminals get the editor's paper, ink, and brass; 256-color
+terminals get a close approximation. Set `NO_COLOR=1` to disable colors.
+Redirected output is plain text with numbered steps and the complete build
+output, and non-UTF-8 locales use ASCII glyphs.
+Check the presentation with `./install.sh --help` without building or installing.
+Output regression tests run with `node --test tests/installer-output.test.cjs`
+(also included in `npm test`).
+
 No parameters are needed. This builds and installs into
 `~/Applications/Typelight.app`, then launches it. After staging and verifying
 the new bundle, the default installer asks running Typelight copies (including
@@ -225,8 +240,45 @@ sh tests/installer.test.sh
 
 It uses isolated application paths and does not close a personal Typelight copy.
 It covers installation, upgrades, paths with spaces, invalid destinations,
-damaged signatures, rollback, blocked quits, and waiting for a running fixture
-to finish saving before replacement.
+damaged signatures, rollback (including rollback failure), SIGTERM after moving
+the old bundle, blocked quits, and waiting for a running fixture to finish saving
+before replacement. Library, preferences, backups, and recovered originals are
+compared byte-for-byte. Failed rollback reports where the old bundle remains.
+
+### Upgrade regression checks
+
+```sh
+npm run test:upgrade
+```
+
+This opt-in command requires local Git history containing revision
+`d7b8f54e57ee04accf991b63a45c982273097706`, Git, tar, and the installed Electron.
+It archives that previous source into a temporary directory, runs it to edit
+and save a seeded library, then opens copies with the current application.
+It never reads personal documents or changes the working checkout. No packages
+are downloaded and no GitHub Actions runs are started; CI does not run it.
+
+Verified on the development Mac on 2026-11-25:
+- Old → current → restart preserves Unicode text, titles, drawer IDs (including
+  distinct documents with identical text), discarded texts, preferences, zoom,
+  existing snapshots, and recovered originals.
+- Editing and switching documents work after upgrading; new volume and selection
+  settings survive restart.
+- A failed first save preserves the old primary file, prevents closing with
+  unsaved changes, and lets the user continue and retry successfully.
+- The old version rejects the new document-position key. Choosing Quit in its
+  recovery dialog leaves every library file unchanged; the current app reopens it.
+  Downgrading is therefore not supported. Restoring an older snapshot would omit
+  later edits and must not be used as an automatic downgrade workaround.
+
+The unit suite also kills a child process during the first upgraded save at
+partial-write, before-rename, and after-rename boundaries, then verifies complete
+data, the old snapshot, and subsequent writing. All six upgrade unit checks and
+seven Electron phases passed; the macOS installer suite passed 11 scenarios.
+Both source revisions use the same Electron version; the harness rejects engine
+version mismatches. This does not verify an Electron engine upgrade, packaged
+release-to-release installation, Windows/Linux installers, or physical power
+loss. The installer SIGTERM check relies on shell cleanup, unlike SIGKILL.
 
 Before release, manually check each target: typing and composition, undo/redo,
 file import/export, native dialogs, print/PDF, all sounds, offline restart,

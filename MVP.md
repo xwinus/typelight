@@ -121,7 +121,10 @@ macOS, Windows, and Linux are required. Build and test on each target system.
 - [ ] Sign the release and complete platform-specific distribution steps.
 - [ ] Establish a dependable update path and verify that an update or failed
   update preserves documents. Automatic updating may follow if a clear manual
-  update path is adequate for the beta.
+  update path is adequate for the beta. Mac regression checks now cover the
+  previous source revision, failed saves, interrupted writes, installer rollback,
+  and safe downgrade refusal; see DESKTOP.md. Packaged release upgrades on clean
+  target systems remain unverified.
 - [ ] Test realistic long documents and a populated drawer; record fixtures,
   supported scale, and any visible performance limits. The development Mac
   benchmark now covers 600,000–2,000,000-character texts, 200–500 drawer documents,
