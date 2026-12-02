@@ -34,6 +34,7 @@ async function assetResponse(request, root) {
         <link rel="stylesheet" href="desktop/web/history.css">
         <script src="desktop/web/counts.js"></script>
         <script src="desktop/web/bridge.js"></script>
+        <script defer src="desktop/web/lamp-light.js"></script>
         <script defer src="desktop/web/chrome.js"></script>
         <script defer src="desktop/web/history.js"></script>`));
     }

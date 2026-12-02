@@ -5,8 +5,7 @@ const fs = require('node:fs');
 
 function chrome() {
   const elements = [], listeners = {};
-  const brand = { prepend(element) { this.status = element; } };
-  const count = { textContent: '999 texts', dataset: { exactCount: '999 texts · 999,999 words' } };
+  const count = { id: 'count', textContent: '999 texts', dataset: { exactCount: '999 texts · 999,999 words' } };
   const backup = { setAttribute(key, value) { this[key] = value; } };
   const drawer = { prepend(element) { this.actions = element; } };
   const desk = { append(element) { this.stamp = element; } };
@@ -22,14 +21,15 @@ function chrome() {
     },
     getElementById(id) {
       return { count, bBackup: backup, drawer, desk }[id] || (id === 'hud' ?
-        { querySelector: selector => selector === 'nav' ? nav : brand } : { id });
+        { querySelector: selector => selector === 'nav' ? nav : null } : { id });
     },
   };
   const window = { typelightHost: { platform: 'darwin' },
     TypelightAccessibility: require('../editor/accessibility.js'),
     addEventListener(name, callback) { listeners[name] = callback; } };
   vm.runInNewContext(fs.readFileSync('desktop/web/chrome.js', 'utf8'), { window, document });
-  return { document, status: brand.status, report: detail => listeners['typelight:state']({ detail }) };
+  const status = elements.find(element => element.className === 'desktop-status');
+  return { document, status, report: detail => listeners['typelight:state']({ detail }) };
 }
 
 test('saved state keeps an accessible description beside the word count', () => {
@@ -87,4 +87,18 @@ test('save errors stay explicit and clear after a successful retry', () => {
   ui.report({ error: '', saving: false });
   assert.equal(ui.status.dataset.error, 'false');
   assert.equal(ui.status.textContent, 'Saved on this device');
+});
+
+test('the title bar holds the name, the save status between, then the count', () => {
+  const ui = chrome();
+  const line = ui.document.body.appended.find(element => element.className === 'title-line');
+  assert.ok(line, 'The title line is in the page');
+  assert.deepEqual(line.children.map(element => element.id || element.className), ['docName', 'desktop-status', 'count']);
+  assert.equal(line.children[1], ui.status);
+});
+
+test('the toolbar keeps no count or status of its own', () => {
+  const ui = chrome();
+  const nav = ui.document.getElementById('hud').querySelector('nav');
+  assert.equal(nav.children.some(element => element === ui.status || element.id === 'count'), false);
 });

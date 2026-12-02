@@ -20,6 +20,22 @@ async function checkFind(window, command) {
   }`);
   assert.equal(await evaluate('document.getElementById("findN").textContent'), '1 of 3');
   assert.equal(await evaluate('document.getElementById("replaceRow").hidden'), false);
+  // Find is glass that blurs the page: it has the dialogs' blur, and nothing round it stops
+  // the blur at itself (a backdrop filter, filter, mask, blend, or opacity below 1).
+  const glass = JSON.parse(await evaluate(`{
+    const find = document.getElementById('find');
+    const blur = getComputedStyle(document.documentElement).getPropertyValue('--ui-blur').trim();
+    const stops = [];
+    for (let e = find.parentElement; e && e !== document.documentElement; e = e.parentElement) {
+      const s = getComputedStyle(e);
+      if (s.backdropFilter !== 'none' || s.filter !== 'none' || s.maskImage !== 'none' ||
+        s.mixBlendMode !== 'normal' || Number(s.opacity) < 1) stops.push(e.id || e.className);
+    }
+    JSON.stringify({ own: getComputedStyle(find).backdropFilter, blur, stops });
+  }`));
+  assert.ok(glass.own.startsWith('blur(34px)') && glass.blur.startsWith('blur(34px)'),
+    'Find has the dialogs’ blur: ' + glass.own);
+  assert.deepEqual(glass.stops, [], 'Nothing round Find stops its blur at the toolbar');
   // The arrows step through the places, round from the last to the first, and keep focus in the query.
   await evaluate('document.getElementById("findIn").focus(); document.getElementById("findNext").click()');
   assert.equal(await evaluate('document.getElementById("findN").textContent'), '2 of 3');

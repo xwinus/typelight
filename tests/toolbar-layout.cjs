@@ -28,7 +28,27 @@ async function checkToolbarStability(window, command) {
   assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('#hud nav button'), b => b.id)"), tools,
     'Keyboard and accessibility order must match the visual order');
   const steps = tools.slice(1).map((id, i) => baseline[id].x - baseline[tools[i]].x);
-  assert.deepEqual(steps, [40, 40, 53, 53, 40], 'Icons are evenly spaced within groups, with a hairline between groups');
+  assert.deepEqual(steps, [39, 39, 53, 53, 39], 'Icons are evenly spaced within groups, with a hairline between groups');
+  // The toolbar holds only the tools; the name, the save status, and the count are the title.
+  const title = await evaluate(`(() => {
+    const line = document.querySelector('.title-line'), hud = document.getElementById('hud');
+    const r = line.getBoundingClientRect();
+    return { parts: Array.from(line.children, e => e.id || e.className),
+      inHud: ['count', 'docName'].some(id => hud.contains(document.getElementById(id))) || Boolean(hud.querySelector('.desktop-status')),
+      top: r.top, centre: r.left + r.width / 2, width: innerWidth };
+  })()`);
+  assert.deepEqual(title.parts, ['docName', 'desktop-status', 'count'], 'The title reads name, status, count');
+  assert.equal(title.inHud, false, 'The toolbar keeps no count or status of its own');
+  assert.ok(title.top < 20 && Math.abs(title.centre - title.width / 2) < 1, 'The title is centred in the title bar');
+  // The lamp's light catches the toolbar's top edge where the lamp stands.
+  const light = await evaluate(`(async () => {
+    await new Promise(resolve => setTimeout(resolve, 200));
+    const hud = document.getElementById('hud'), r = hud.getBoundingClientRect();
+    const caret = document.querySelector('#head .caret').getBoundingClientRect();
+    return { spot: parseFloat(hud.style.getPropertyValue('--lamp-x')),
+      expected: Math.max(-25, Math.min(125, (caret.left + caret.width / 2 - r.left) / r.width * 100)) };
+  })()`);
+  assert.ok(Math.abs(light.spot - light.expected) < 1.5, 'The light follows the lamp: ' + JSON.stringify(light));
   assert.equal(await evaluate(`['bOpen', 'bSave', 'bLamp'].every(id => document.getElementById(id).offsetParent === null)`), true,
     'File and lamp tools are off the toolbar');
   assert.equal(await evaluate('document.getElementById("bPages").disabled'), true,
@@ -47,6 +67,9 @@ async function checkToolbarStability(window, command) {
   const textCount = counts.texts.toLocaleString('en-US') + (counts.texts === 1 ? ' text' : ' texts');
   const librarySummary = textCount + ' · ' + counts.libraryWords.toLocaleString('en-US') +
     (counts.libraryWords === 1 ? ' word' : ' words');
+  assert.deepEqual(await evaluate(`Array.from(document.querySelector('.title-line').children)
+    .filter(e => getComputedStyle(e).display !== 'none').map(e => e.id || e.className)`), ['docName'],
+    'With the drawer out the title is only the name');
   assert.equal(countState.label, textCount, 'Drawer shows a complete short text count');
   assert.equal(countState.heading, librarySummary, 'The exact summary belongs in the drawer header');
   assert.equal(countState.title, librarySummary, 'The full count remains available on hover');
@@ -63,8 +86,15 @@ async function checkToolbarStability(window, command) {
       Number(getComputedStyle(document.querySelector('.drawer-gl')).zIndex);
     return header.height > 0 && well.top >= header.bottom - 1 && actionsAboveLight;
   })()`), true, 'Drawer actions must not cover the documents');
+  await evaluate(`window.dispatchEvent(new CustomEvent('typelight:state', { detail: { error: 'Disk full', saving: false } }))`);
+  assert.notEqual(await evaluate("getComputedStyle(document.querySelector('.desktop-status')).display"), 'none',
+    'A failed save is still shown beside the name with the drawer out');
+  await evaluate(`window.dispatchEvent(new CustomEvent('typelight:state', { detail: { error: '', saving: false } }))`);
   await command('bDrawer');
   assert.deepEqual(await bounds(), baseline, 'Closing Drawer must keep the same targets');
+  assert.deepEqual(await evaluate(`Array.from(document.querySelector('.title-line').children)
+    .filter(e => getComputedStyle(e).display !== 'none').map(e => e.id || e.className)`),
+    ['docName', 'desktop-status', 'count'], 'Back at the machine the title shows the count again');
   assert.equal(await evaluate('document.getElementById("count").textContent'), editorCount);
 
   const fit = await evaluate(`(() => {
@@ -99,7 +129,14 @@ async function checkToolbarStability(window, command) {
 
   // Writing quiets the toolbar; it stays usable, and the pointer brings it back.
   const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
-  const opacity = () => evaluate("Number(getComputedStyle(document.getElementById('hud')).opacity)");
+  // (the glass and the tools fade, never the toolbar itself: that would stop Find blurring the page)
+  const opacity = () => evaluate(`{ const hud = document.getElementById('hud');
+    const own = Number(getComputedStyle(hud).opacity);
+    if (own !== 1) throw new Error('The toolbar itself must stay opaque: ' + own);
+    const parts = [getComputedStyle(hud, '::before'), getComputedStyle(hud.querySelector('nav'))]
+      .map(style => Number(style.opacity));
+    if (new Set(parts).size !== 1) throw new Error('The glass and the tools fade together: ' + parts);
+    parts[0]; }`);
   const written = await evaluate("document.getElementById('ta').value");
   const write = value => evaluate(`{ const t = document.getElementById('ta'); t.focus(); t.value = ${JSON.stringify(value)};
     t.setSelectionRange(t.value.length, t.value.length); t.dispatchEvent(new Event('input')); }`);

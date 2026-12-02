@@ -42,7 +42,13 @@
   status.className = 'desktop-status';
   status.setAttribute('role', 'img');
   status.setAttribute('aria-live', 'off');
-  document.getElementById('hud').querySelector('.brand').prepend(status);
+  // The title bar says which text this is, how far it has got, and whether it is safe: the name,
+  // the save status as the dot between, then the count. The toolbar below keeps only the tools.
+  const titleLine = document.createElement('div');
+  titleLine.className = 'title-line';
+  titleLine.append(document.getElementById('docName'), status, document.getElementById('count'));
+  document.body.append(titleLine);
+  window.TypelightLampLight?.follow(document.getElementById('head'), document.getElementById('hud'));
   const alert = document.createElement('div');
   alert.id = 'saveAlert'; alert.className = 'sr-only'; alert.setAttribute('role', 'alert');
   const recovery = document.createElement('div');

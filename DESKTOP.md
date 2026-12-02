@@ -8,9 +8,11 @@ continues to work without Node.js, Electron, or a build step.
 The desktop window hides its title and uses system window controls, a draggable
 top area, and a compact translucent icon palette. Action names appear on hover
 or keyboard focus; buttons retain accessible names and keyboard shortcuts.
-A small dot beside the word count shows save status, with a visible message
-when saving fails. The editor shows a short word count, and the drawer shows
-the number of texts. Large values use compact notation such as `12.4k words`,
+The title bar reads like a window title: the text's name (click to rename it),
+a dot that shows save status (with a visible message below it when saving
+fails), and the word count. With the drawer out the title is only the name
+(the dot stays only if saving has failed). Large values use compact notation
+such as `12.4k words`,
 with exact values on hover. The drawer header shows the full library summary,
 for example `12 texts · 8,420 words`.
 A 44px brass monogram sits in the wood above the paper, underneath the
@@ -22,10 +24,13 @@ production architecture; there is one desktop implementation to maintain.
 
 ## Toolbar interaction contract
 
-The primary palette always shows six tools in the same order, in three groups
-divided by hairlines: the texts (Drawer, Pages, New Text), Find, and the room
-(Even Reading Light, Sound). Icons are evenly spaced within a group. What is
-open or on is lit in the lamp's colour. Open, Save a Copy, and the lamp's
+The primary palette is a glass capsule holding only six tools, always in the
+same order, in three groups divided by short hairlines: the texts (Drawer,
+Pages, New Text), Find, and the room (Even Reading Light, Sound). Icons are
+evenly spaced within a group. What is open or on is lit in the lamp's colour,
+and the lamp's own light catches the capsule's top edge where the lamp stands
+on its rail, as bright as the lamp is set (`desktop/web/lamp-light.js`). The
+count and save status are in the title bar, not on the palette. Open, Save a Copy, and the lamp's
 brightness are in the File and View menus (Cmd/Ctrl+O, Cmd/Ctrl+Shift+S,
 Cmd/Ctrl+Shift+L) and Settings, not on the palette; their menu letters still
 work. Opening another view must not resize the palette, move a target, hide an
@@ -36,8 +41,10 @@ and a button that opens the texts folder; the portable library backup lives in
 the File menu. While you write, the palette steps back to a third of its
 strength and stays clickable; moving the pointer, hovering it, or giving it
 keyboard focus brings it forward, and it stays forward while Find is open or a
-save has failed. Tests enforce position stability, the absence of empty icon
-slots, and the quiet state.
+save has failed. Its glass and tools fade, never the palette itself, so Find
+(inside it) still blurs the page. Tests enforce position stability, the absence
+of empty icon slots, the title's contents, the light following the lamp, Find's
+blur, and the quiet state.
 
 ## Writing controls
 
