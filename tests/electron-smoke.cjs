@@ -71,10 +71,7 @@ async function checkLayout(window, mode) {
         stamp: { ...rect(stamp), display: stampStyle.display, pointerEvents: stampStyle.pointerEvents,
           zIndex: Number(stampStyle.zIndex), mask: getComputedStyle(stamp, '::before').maskImage,
           stageZ: Number(getComputedStyle(document.getElementById('stage')).zIndex) },
-        nav: rect(hud.querySelector('nav')), title: rect(document.querySelector('.title-line')),
-        name: rect(document.getElementById('docName')), count: rect(document.getElementById('count')),
-        status: rect(document.querySelector('.desktop-status')),
-        corner: ['bSettings', 'bHelp'].map(id => document.getElementById(id)).filter(Boolean).map(rect),
+        nav: rect(hud.querySelector('nav')), status: rect(document.querySelector('.desktop-status')),
         buttons: [...hud.querySelectorAll('nav button')].filter(x => !x.hidden)
           .map(x => ({ id: x.id, ...rect(x) })) };
     })()`);
@@ -90,12 +87,7 @@ async function checkLayout(window, mode) {
     if (result.stamp.display !== 'none' && Math.abs(result.stamp.left + result.stamp.width / 2 - width / 2) > 1) note('Desk mark is not centered');
     if (!inside(result.hud, viewport)) note('HUD extends outside the viewport');
     if (!inside(result.nav, result.hud)) note('Navigation extends outside the HUD');
-    if (overlap(result.count, result.status) || overlap(result.name, result.status)) note('Save status overlaps the title');
-    for (const part of ['name', 'status', 'count']) {
-      if (!result[part].width && !result[part].height) continue;   // (not shown with the drawer out)
-      if (!inside(result[part], result.title) || !inside(result[part], viewport)) note(`Title ${part} extends outside the title`);
-    }
-    if (result.corner.some(button => overlap(button, result.title))) note('The title overlaps Settings or Help');
+    if (!inside(result.status, result.hud)) note('The save dot is outside the toolbar');
     result.buttons.forEach((button, index) => {
       if (!inside(button, viewport) || !inside(button, result.hud)) note(`${button.id} overflows`);
       for (const other of result.buttons.slice(index + 1)) {

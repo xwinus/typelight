@@ -29,17 +29,56 @@ async function checkToolbarStability(window, command) {
     'Keyboard and accessibility order must match the visual order');
   const steps = tools.slice(1).map((id, i) => baseline[id].x - baseline[tools[i]].x);
   assert.deepEqual(steps, [39, 39, 53, 53, 39], 'Icons are evenly spaced within groups, with a hairline between groups');
-  // The toolbar holds only the tools; the name, the save status, and the count are the title.
-  const title = await evaluate(`(() => {
-    const line = document.querySelector('.title-line'), hud = document.getElementById('hud');
-    const r = line.getBoundingClientRect();
-    return { parts: Array.from(line.children, e => e.id || e.className),
-      inHud: ['count', 'docName'].some(id => hud.contains(document.getElementById(id))) || Boolean(hud.querySelector('.desktop-status')),
-      top: r.top, centre: r.left + r.width / 2, width: innerWidth };
+  // Nothing is written over the paper: no title line. The save status is a dot on the drawer's
+  // tool, outside the tools' grid; the name button is out of sight, worked by the menu.
+  const chrome = await evaluate(`(() => {
+    const hud = document.getElementById('hud'), dot = hud.querySelector(':scope > .desktop-status');
+    const drawer = document.getElementById('bDrawer').getBoundingClientRect(), r = dot?.getBoundingClientRect();
+    return { titleLine: Boolean(document.querySelector('.title-line')), dot: Boolean(dot),
+      onDrawer: Boolean(r) && r.left > drawer.left + drawer.width / 2 && r.right < drawer.right + 2 &&
+        r.top >= drawer.top - 2 && r.bottom < drawer.top + drawer.height / 2,
+      dotShown: dot ? (() => {   // (saved, read at once and unanimated: real saves come and go)
+        dot.style.transition = 'none';
+        window.dispatchEvent(new CustomEvent('typelight:state', { detail: { error: '', saving: false } }));
+        const shown = Number(getComputedStyle(dot).opacity);
+        dot.style.transition = '';
+        return shown;
+      })() : -1,
+      nameShown: document.getElementById('docName').offsetParent !== null,
+      countInHud: hud.contains(document.getElementById('count')) };
   })()`);
-  assert.deepEqual(title.parts, ['docName', 'desktop-status', 'count'], 'The title reads name, status, count');
-  assert.equal(title.inHud, false, 'The toolbar keeps no count or status of its own');
-  assert.ok(title.top < 20 && Math.abs(title.centre - title.width / 2) < 1, 'The title is centred in the title bar');
+  assert.equal(chrome.titleLine, false, 'There is no title over the paper');
+  assert.equal(chrome.dot && chrome.onDrawer, true, 'The save dot sits on the drawer tool\'s upper corner');
+  assert.equal(chrome.dotShown, 0, 'A saved text shows no dot');
+  assert.equal(chrome.nameShown, false, 'The name button is out of sight');
+  assert.equal(chrome.countInHud, false, 'The toolbar keeps no count of its own');
+  // The name and the length are pencilled at the top of the first sheet, above the text.
+  const head = await evaluate(`(() => {
+    const sheet = document.querySelector('#pages > .sheet[data-page="0"]');
+    const rh = sheet.querySelector('.rh'), pn = sheet.querySelector('.pn');
+    const s = sheet.getBoundingClientRect(), a = rh.getBoundingClientRect(), b = pn.getBoundingClientRect();
+    const line = document.querySelector('#lines .ln')?.getBoundingClientRect();
+    return { name: rh.textContent, folio: pn.textContent, docName: document.getElementById('docName').textContent,
+      hidden: rh.getAttribute('aria-hidden') === 'true' && pn.getAttribute('aria-hidden') === 'true',
+      inside: a.left > s.left && b.right < s.right && a.top > s.top,
+      apart: a.right < b.left, aboveText: !line || Math.max(a.bottom, b.bottom) <= line.top + 1 };
+  })()`);
+  assert.equal(head.name, head.docName, 'The first sheet is headed with the text\'s name');
+  assert.equal(head.folio, counts.words ? counts.words.toLocaleString('en-US') + (counts.words === 1 ? ' word' : ' words') : '',
+    'and, in the other corner, how long it is');
+  assert.ok(head.hidden && head.inside && head.apart && head.aboveText, 'The head lies in the top margin: ' + JSON.stringify(head));
+  // A word said for a moment shows above the toolbar, and goes.
+  const said = await evaluate(`(async () => {
+    const count = document.getElementById('count'), hud = document.getElementById('hud').getBoundingClientRect();
+    const before = getComputedStyle(count).visibility;
+    count.dataset.said = 'true';
+    getComputedStyle(count).opacity;
+    await Promise.all(count.getAnimations().map(a => a.finished.catch(() => {})));
+    const r = count.getBoundingClientRect(), shown = getComputedStyle(count).visibility;
+    delete count.dataset.said;
+    return { before, shown, above: r.bottom <= hud.top, centred: Math.abs(r.left + r.width / 2 - innerWidth / 2) < 1 };
+  })()`);
+  assert.deepEqual(said, { before: 'hidden', shown: 'visible', above: true, centred: true }, 'A message shows above the toolbar');
   // The lamp's light catches the toolbar's top edge where the lamp stands.
   const light = await evaluate(`(async () => {
     await new Promise(resolve => setTimeout(resolve, 200));
@@ -67,9 +106,6 @@ async function checkToolbarStability(window, command) {
   const textCount = counts.texts.toLocaleString('en-US') + (counts.texts === 1 ? ' text' : ' texts');
   const librarySummary = textCount + ' · ' + counts.libraryWords.toLocaleString('en-US') +
     (counts.libraryWords === 1 ? ' word' : ' words');
-  assert.deepEqual(await evaluate(`Array.from(document.querySelector('.title-line').children)
-    .filter(e => getComputedStyle(e).display !== 'none').map(e => e.id || e.className)`), ['docName'],
-    'With the drawer out the title is only the name');
   assert.equal(countState.label, textCount, 'Drawer shows a complete short text count');
   assert.equal(countState.heading, librarySummary, 'The exact summary belongs in the drawer header');
   assert.equal(countState.title, librarySummary, 'The full count remains available on hover');
@@ -86,15 +122,18 @@ async function checkToolbarStability(window, command) {
       Number(getComputedStyle(document.querySelector('.drawer-gl')).zIndex);
     return header.height > 0 && well.top >= header.bottom - 1 && actionsAboveLight;
   })()`), true, 'Drawer actions must not cover the documents');
-  await evaluate(`window.dispatchEvent(new CustomEvent('typelight:state', { detail: { error: 'Disk full', saving: false } }))`);
-  assert.notEqual(await evaluate("getComputedStyle(document.querySelector('.desktop-status')).display"), 'none',
-    'A failed save is still shown beside the name with the drawer out');
+  // (read at once, unanimated: the real saves report again soon after)
+  assert.equal(await evaluate(`(() => {
+    const dot = document.querySelector('.desktop-status');
+    dot.style.transition = 'none';
+    window.dispatchEvent(new CustomEvent('typelight:state', { detail: { error: 'Disk full', saving: false } }));
+    const shown = Number(getComputedStyle(dot).opacity);
+    dot.style.transition = '';
+    return shown;
+  })()`), 1, 'A failed save shows its dot, with the drawer out too');
   await evaluate(`window.dispatchEvent(new CustomEvent('typelight:state', { detail: { error: '', saving: false } }))`);
   await command('bDrawer');
   assert.deepEqual(await bounds(), baseline, 'Closing Drawer must keep the same targets');
-  assert.deepEqual(await evaluate(`Array.from(document.querySelector('.title-line').children)
-    .filter(e => getComputedStyle(e).display !== 'none').map(e => e.id || e.className)`),
-    ['docName', 'desktop-status', 'count'], 'Back at the machine the title shows the count again');
   assert.equal(await evaluate('document.getElementById("count").textContent'), editorCount);
 
   const fit = await evaluate(`(() => {

@@ -111,9 +111,9 @@ async function checkAccessibility(window, runtime, watchErrors) {
 
   // Help is window chrome, centred on the row of the traffic lights and as far from the right edge
   // as they are from the left, at any interface size; nothing drags the window from under it,
-  // nor from under Settings and the text's name beside it.
+  // nor from under Settings beside it.
   const checkHelp = async zoom => {
-    const clear = await evaluate(`['bSettings','docName'].map(id => { const r=document.getElementById(id).getBoundingClientRect();
+    const clear = await evaluate(`['bSettings'].map(id => { const r=document.getElementById(id).getBoundingClientRect();
       const drag=document.querySelector('.window-drag').getBoundingClientRect();
       const x=r.left+r.width/2, y=r.top+r.height/2;
       return { id, hit:document.elementFromPoint(x,y)?.closest('button')?.id, region:getComputedStyle(document.getElementById(id)).webkitAppRegion,

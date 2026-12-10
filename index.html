@@ -1008,6 +1008,7 @@ function renderLines() {
     el.style.top = k * S.pitch - TOP_ROWS * lh + 'px';
     el.style.height = S.ph + 'px';
     el.style.backgroundPosition = `${k * 53 % 240}px ${k * 97 % 240}px`;
+    el.dataset.page = k;                    // (the desktop pencils a running head on it: desktop/web/running-head.js)
     if (k) el.innerHTML = `<span class="pn">${k + 1}</span>`;      // the first page of a text goes unnumbered
     pagesEl.appendChild(el);
     pageEls.set(k, el);
@@ -4093,6 +4094,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) catc
 // (The name of the text, which sits beside it, is painted with it: see paintTitle.)
 function paintCount() {
   paintTitle();
+  delete countEl.dataset.said;
   if (desktopToolbar) {
     const wordCount = (S.text.match(/\S+/g) || []).length;
     const summary = window.typelightCounts.summarize({
@@ -4100,6 +4102,7 @@ function paintCount() {
       libraryWords: drawer.words + wordCount, drawer: drawer.open,
     });
     countEl.textContent = summary.label;
+    countEl.dataset.words = wordCount;
     countEl.title = summary.title;
     countEl.dataset.exactCount = summary.title;
     countEl.dataset.librarySummary = summary.librarySummary;
@@ -4300,6 +4303,7 @@ window.addEventListener('afterprint', () => { const o = $('print'); if (o) o.rem
 // A word said for a moment where the word count is.
 function flash(msg, ms = 2600) {
   countEl.textContent = msg;
+  countEl.dataset.said = 'true';            // (on the desktop a note above the toolbar, while it is said)
   clearTimeout(saveTimer);
   saveTimer = setTimeout(persist, ms);
   wake();

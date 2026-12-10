@@ -8,13 +8,16 @@ continues to work without Node.js, Electron, or a build step.
 The desktop window hides its title and uses system window controls, a draggable
 top area, and a compact translucent icon palette. Action names appear on hover
 or keyboard focus; buttons retain accessible names and keyboard shortcuts.
-The title bar reads like a window title: the text's name (click to rename it),
-a dot that shows save status (with a visible message below it when saving
-fails), and the word count. With the drawer out the title is only the name
-(the dot stays only if saving has failed). Large values use compact notation
-such as `12.4k words`,
-with exact values on hover. The drawer header shows the full library summary,
-for example `12 texts · 8,420 words`.
+Nothing is written over the paper in the title bar. The text's name is
+pencilled at the top of each sheet like a manuscript's running head: the name
+in the left corner, and in the right the page number or, on the first page,
+the word count (`desktop/web/running-head.js`). It is the paper's own, lit as
+the paper is, and scrolls away with it. The window's system title is the
+text's name (Window menu, app switcher). Save status is a dot on the Drawer
+tool's upper corner: none once saved, lamp-coloured while saving, and red with
+a visible message above the palette when saving fails. Short messages, such as
+a text opened from a file, appear for a moment above the palette. The drawer
+header shows the full library summary, for example `12 texts · 8,420 words`.
 A 44px brass monogram sits in the wood above the paper, underneath the
 desk lighting. It moves with the desk and is hidden in windows at most 640px
 tall; it never occupies toolbar space or intercepts input.
@@ -30,7 +33,7 @@ Pages, New Text), Find, and the room (Even Reading Light, Sound). Icons are
 evenly spaced within a group. What is open or on is lit in the lamp's colour,
 and the lamp's own light catches the capsule's top edge where the lamp stands
 on its rail, as bright as the lamp is set (`desktop/web/lamp-light.js`). The
-count and save status are in the title bar, not on the palette. Open, Save a Copy, and the lamp's
+save dot sits on the Drawer tool without taking a place among the tools. Open, Save a Copy, and the lamp's
 brightness are in the File and View menus (Cmd/Ctrl+O, Cmd/Ctrl+Shift+S,
 Cmd/Ctrl+Shift+L) and Settings, not on the palette; their menu letters still
 work. Opening another view must not resize the palette, move a target, hide an
@@ -43,8 +46,8 @@ strength and stays clickable; moving the pointer, hovering it, or giving it
 keyboard focus brings it forward, and it stays forward while Find is open or a
 save has failed. Its glass and tools fade, never the palette itself, so Find
 (inside it) still blurs the page. Tests enforce position stability, the absence
-of empty icon slots, the title's contents, the light following the lamp, Find's
-blur, and the quiet state.
+of empty icon slots, the save dot's place, the running head, messages above
+the palette, the light following the lamp, Find's blur, and the quiet state.
 
 ## Writing controls
 
@@ -61,8 +64,8 @@ Edit menu elsewhere) holds lamp brightness, even reading light, interface size,
 a 0–100% volume slider for the keys, carriage, bell, paper, and drawer, and the
 texts folder: where it is, Show in Finder/Explorer, and Change… (the same as
 File → Choose Texts Folder…). The current
-text's name sits in the middle of the title bar; clicking it, F2 while writing,
-or File → Rename Current Text… (Cmd/Ctrl+Shift+N) opens the same naming dialog. Leaving the name empty
+text's name is pencilled at the top of its sheets; F2 while writing
+or File → Rename Current Text… (Cmd/Ctrl+Shift+N) renames it. Leaving the name empty
 makes the text untitled; the name is used for suggested export filenames.
 The sound checkbox and Sound tool mute without losing the chosen volume.
 Sound and volume preferences survive reopening.

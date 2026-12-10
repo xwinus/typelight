@@ -10,18 +10,20 @@ function chrome() {
   const drawer = { prepend(element) { this.actions = element; } };
   const desk = { append(element) { this.stamp = element; } };
   const nav = { children: [], append(element) { this.children.push(element); } };
+  const hud = { children: [], querySelector: selector => selector === 'nav' ? nav : null,
+    append(...children) { this.children.push(...children); } };
+  const named = {};
   const document = {
     body: { appended: [], append(...children) { this.appended.push(...children); } }, documentElement: { dataset: {} },
     createElement() {
-      const element = { dataset: {}, append(...children) { this.children = children; },
+      const element = { dataset: {}, append(...children) { (this.children ||= []).push(...children); },
         getAttribute(key) { return this[key] ?? null; },
         setAttribute(key, value) { this[key] = value; } };
       elements.push(element);
       return element;
     },
     getElementById(id) {
-      return { count, bBackup: backup, drawer, desk }[id] || (id === 'hud' ?
-        { querySelector: selector => selector === 'nav' ? nav : null } : { id });
+      return { count, bBackup: backup, drawer, desk, hud }[id] || (named[id] ||= { id });
     },
   };
   const window = { typelightHost: { platform: 'darwin' },
@@ -59,13 +61,15 @@ test('file and lamp tools leave the toolbar but stay reachable from the menus', 
   const offToolbar = ui.document.body.appended.find(element => element.className === 'off-toolbar');
   assert.ok(offToolbar, 'The tools moved off the toolbar are kept in the page');
   assert.equal(offToolbar.hidden, true);
-  assert.deepEqual(offToolbar.children.map(b => b.id), ['bOpen', 'bSave', 'bLamp']);
+  assert.deepEqual(offToolbar.children.map(b => b.id), ['bOpen', 'bSave', 'bLamp', 'docName'],
+    'With them the name button, which Rename Current Text… works');
 });
 
 test('no tool is both on the toolbar and kept off it', () => {
   const ui = chrome();
   const shown = ui.document.getElementById('hud').querySelector('nav').children.map(b => b.id);
-  const kept = ui.document.body.appended.find(element => element.className === 'off-toolbar').children.map(b => b.id);
+  const kept = ui.document.body.appended.find(element => element.className === 'off-toolbar').children.map(b => b.id)
+    .filter(id => id !== 'docName');
   assert.equal(shown.filter(id => kept.includes(id)).length, 0);
   assert.equal(new Set([...shown, ...kept]).size, 9, 'Every one of the nine tools is somewhere');
 });
@@ -89,16 +93,22 @@ test('save errors stay explicit and clear after a successful retry', () => {
   assert.equal(ui.status.textContent, 'Saved on this device');
 });
 
-test('the title bar holds the name, the save status between, then the count', () => {
+test('nothing is written over the paper: the name and the count are off to one side', () => {
   const ui = chrome();
-  const line = ui.document.body.appended.find(element => element.className === 'title-line');
-  assert.ok(line, 'The title line is in the page');
-  assert.deepEqual(line.children.map(element => element.id || element.className), ['docName', 'desktop-status', 'count']);
-  assert.equal(line.children[1], ui.status);
+  assert.equal(ui.document.body.appended.some(element => element.className === 'title-line'), false);
+  const off = ui.document.body.appended.find(element => element.className === 'off-toolbar');
+  assert.ok(off.hidden && off.children.some(element => element.id === 'docName'),
+    'The name button stays out of sight, worked by the menu');
+  assert.ok(ui.document.body.appended.includes(ui.document.getElementById('count')),
+    'The count stands alone, to show a word said for a moment');
 });
 
-test('the toolbar keeps no count or status of its own', () => {
+test('the save status is a dot on the toolbar, outside its tools', () => {
   const ui = chrome();
-  const nav = ui.document.getElementById('hud').querySelector('nav');
-  assert.equal(nav.children.some(element => element === ui.status || element.id === 'count'), false);
+  const hud = ui.document.getElementById('hud');
+  assert.ok(hud.children.includes(ui.status), 'The dot is in the toolbar');
+  const nav = hud.querySelector('nav');
+  assert.equal(nav.children.some(element => element === ui.status || element.id === 'count'), false,
+    'The tools keep their grid: neither the dot nor the count is one of them');
+  assert.deepEqual(nav.children.map(element => element.id), ['bDrawer', 'bPages', 'bNew', 'bFind', 'bRead', 'bSound']);
 });

@@ -42,12 +42,16 @@
   status.className = 'desktop-status';
   status.setAttribute('role', 'img');
   status.setAttribute('aria-live', 'off');
-  // The title bar says which text this is, how far it has got, and whether it is safe: the name,
-  // the save status as the dot between, then the count. The toolbar below keeps only the tools.
-  const titleLine = document.createElement('div');
-  titleLine.className = 'title-line';
-  titleLine.append(document.getElementById('docName'), status, document.getElementById('count'));
-  document.body.append(titleLine);
+  // Nothing is written over the paper. The text's name and its length are pencilled at the top
+  // of its sheets (running-head.js); its name button stays out of sight with the menus' buttons
+  // (Rename Current Text… works it). Whether it is safe is a dot on the drawer's tool, since every
+  // text is a file in the drawer's folder; and a word said for a moment (the count's message)
+  // shows above the toolbar.
+  const count = document.getElementById('count');
+  offToolbar.append(document.getElementById('docName'));
+  document.getElementById('hud').append(status);
+  document.body.append(count);
+  window.TypelightRunningHead?.pencil(document.getElementById('pages'), document.getElementById('docName'), count);
   window.TypelightLampLight?.follow(document.getElementById('head'), document.getElementById('hud'));
   const alert = document.createElement('div');
   alert.id = 'saveAlert'; alert.className = 'sr-only'; alert.setAttribute('role', 'alert');
@@ -56,7 +60,6 @@
   document.body.append(alert, recovery);
   const announce = window.TypelightAccessibility.saveAnnouncements();
   window.addEventListener('typelight:state', ({ detail }) => {
-    const count = document.getElementById('count');
     const exact = count.dataset.exactCount || count.textContent;
     if (count.title !== exact) count.title = exact;
     const summary = detail.librarySummary || 'Your texts';
