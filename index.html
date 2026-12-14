@@ -318,6 +318,27 @@
     opacity: 0; transition: opacity .35s ease;
   }
   .drawer-open .hud .hint { opacity: 1; }
+  .hud:has(.demo-tag) {
+    flex-wrap: wrap; gap: 4px 12px; color: var(--ui-ink-2);
+    background: linear-gradient(transparent, var(--ui-glass) 14px, var(--ui-glass-solid));
+  }
+  .hud:has(.demo-tag) .brand { white-space: normal; flex-wrap: wrap; max-width: 100%; line-height: 1.35; }
+  :root:not(.drawer-open) .hud:has(.demo-tag) .hint, .hud:has(.demo-tag.feedback) .hint { display: none; }
+  .hud:has(.demo-tag) nav { margin-inline-start: auto; }
+  .hud .demo-tag {
+    display: flex; flex: 1 1 20rem; gap: 0 12px; align-items: center;
+    max-width: 100%; padding-inline: 10px; line-height: 1.45; color: var(--ui-ink-2);
+  }
+  .hud .demo-tag.feedback { color: var(--ui-ink); }
+  .hud .demo-tag a { flex: none; color: var(--ui-lamp); padding-block: 6px; text-underline-offset: 3px; }
+  .drawer-open .hud .demo-tag:not(.feedback) { display: none; }
+  @media (max-width: 360px) {
+    .hud .demo-tag { flex-wrap: wrap; }
+  }
+  @media (max-height: 480px) {
+    .hud:has(.demo-tag.feedback) .brand:has(.warn[hidden]) { display: none; }
+    .hud:has(.demo-tag) nav button { padding: 6px; }
+  }
   @media (max-width: 619px) {    /* no room beside the name: the hint gets a row of its own, kept free for it */
     .hud { flex-wrap: wrap; }
     .hud .hint { order: -1; flex: 0 0 100%; min-height: calc(2.7em + 16px); }
@@ -658,16 +679,21 @@
 <link rel="stylesheet" href="editor/theme.css">
 <link rel="stylesheet" href="editor/accessibility.css">
 <link rel="stylesheet" href="editor/metal.css">
+<link rel="stylesheet" href="editor/desk-mark.css">
 <script src="editor/metal.js"></script>
 <script src="editor/selection.js"></script>
 <script src="editor/document-session.js"></script>
+<link rel="stylesheet" href="editor/demo.css?v=21">
+<script src="editor/demo.js?v=21"></script>
+<script src="editor/showcase.js?v=24"></script>
+<link rel="stylesheet" href="editor/showcase.css?v=20">
 <script src="editor/import.js"></script>
 <script src="editor/find.js"></script>
 <link rel="stylesheet" href="editor/find.css">
 <link rel="stylesheet" href="editor/help.css">
 <script src="editor/help.js"></script>
 <link rel="stylesheet" href="editor/settings.css">
-<script src="editor/settings.js"></script>
+<script src="editor/settings.js?v=21"></script>
 <script src="editor/accessibility.js"></script>
 <link rel="stylesheet" href="editor/writing-options.css">
 <script src="editor/writing-options.js"></script>
@@ -805,8 +831,13 @@ const desktop = window.typelightDesktop;
 const desktopToolbar = Boolean(window.typelightHost);
 const AT_KEY = 'typelight.edited', PILE_KEY = 'typelight.drawer', TITLE_KEY = 'typelight.title';
 const DOCUMENT_KEY = 'typelight.document';
-const isDemo = () => location.hash.toLowerCase() === '#demo';
-const DEMO = isDemo();      // a drawer of sample sheets to play with; nothing is read or saved
+const publicDemo = root.hasAttribute('data-public-demo');
+const isShowcase = () => TypelightShowcase.is(location.hash) && (!publicDemo || window.parent !== window);
+const isDemo = () => publicDemo ? !isShowcase() : location.hash.toLowerCase() === '#demo';
+const DEMO = isDemo();      // sample sheets to play with, and one draft of the visitor's own: editor/demo.js
+const SHOWCASE = isShowcase();   // the website's embedded editors: editor/showcase.js
+const LINE_PREVIEW = SHOWCASE && window.parent !== window && window.name === 'typelight-line';
+if (SHOWCASE) root.classList.add('showcase');
 const DESK_TILE = 36;       // one tile of the desk photograph, in line heights
 const TOP_ROWS = 3, BOTTOM_ROWS = 3;   // blank lines above the first line of a sheet, and below its last
 // A sheet is A4, in proportion to the type. A typewriter puts ten characters to the inch,
@@ -834,10 +865,23 @@ const S = {
   sound: true, volume: 1, lamp: 2, fresh: -1, reading: false, zoom: 1,
 };
 
+// In the demo the samples are kept for the visit only and the visitor's draft in keys of its own.
+const demoStore = DEMO && TypelightDemo.createStore({
+  keys: { text: TEXT_KEY, at: AT_KEY, title: TITLE_KEY, document: DOCUMENT_KEY, pile: PILE_KEY, prefs: PREF_KEY },
+  samples: () => DEMO_SHEETS.map((text, i) => ({ text, title: DEMO_NAMES[i] })),
+  storage: { getItem: k => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) },
+  changed: ok => kept('text', ok),
+});
+const demoNotice = DEMO && TypelightDemo.installTag(countEl.parentElement);
+const demoOffer = DEMO && TypelightDemo.installOffer(document);
+const returningWriter = DEMO && TypelightDemo.returningWriter({
+  getItem: key => localStorage.getItem(key), setItem: (key, value) => localStorage.setItem(key, value),
+});
+const memory = SHOWCASE && TypelightShowcase.memoryStore();   // the showcase keeps nothing
 const store = {
-  get(k) { if (DEMO) return null; if (desktop) return desktop.get(k); try { return localStorage.getItem(k); } catch { return null; } },
+  get(k) { if (memory) return memory.get(k); if (demoStore) return demoStore.get(k); if (desktop) return desktop.get(k); try { return localStorage.getItem(k); } catch { return null; } },
   // false when the browser would not take it (storage full or switched off): the app keeps going unsaved
-  set(k, v) { if (DEMO) return true; if (desktop) return desktop.set(k, v); try { localStorage.setItem(k, v); return true; } catch { return false; } },
+  set(k, v) { if (memory) return memory.set(k, v); if (demoStore) return demoStore.set(k, v); if (desktop) return desktop.set(k, v); try { localStorage.setItem(k, v); return true; } catch { return false; } },
 };
 
 /* ------------------------------------------------------------------ *
@@ -1210,7 +1254,8 @@ void main() {
 
   function size() {
     if (!gl) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // The scroll illustration is already scaled down inside its frame.
+    const dpr = LINE_PREVIEW ? 1 : Math.min(window.devicePixelRatio || 1, 2);
     cv.width = Math.round(S.vw * dpr);
     cv.height = Math.round(S.dh * dpr);
     gl.viewport(0, 0, cv.width, cv.height);
@@ -1356,7 +1401,7 @@ void main() {
   // Any activity puts the next one off, so they only come when the page is left alone.
   function idle() {
     clearTimeout(flawTimer);
-    if (reduce || !gl) return;
+    if (reduce || !gl || SHOWCASE) return;
     flawTimer = setTimeout(() => {
       if (lit && !document.hidden) {
         flaw = imperfection();
@@ -1374,7 +1419,7 @@ void main() {
     ignite() {
       lit = true;
       born = performance.now();
-      start = reduce || !gl ? null : ignition();
+      start = SHOWCASE || reduce || !gl ? null : ignition();
       wake(start ? start.dur + 100 : 0);
       return start ? start.dur : reduce ? 0 : 1500;       // 1500: the fixed warm-up of the fallback light
     },
@@ -1385,12 +1430,12 @@ void main() {
 const EASE_STEP = 'cubic-bezier(.2,.7,.2,1)', EASE_RETURN = 'cubic-bezier(.3,0,.6,1)';
 
 let leaving = 0;
-function place(moveMs, feedMs, ease = EASE_STEP) {
+function place(moveMs, feedMs, ease = EASE_STEP, returning = 0) {
   root.style.setProperty('--move', moveMs + 'ms');
   root.style.setProperty('--feed', feedMs + 'ms');
   root.style.setProperty('--ease', ease);
   const { lh, ly, row, col, chw } = S;
-  const y = ly - rowY(row) + S.scroll;
+  const y = ly - rowY(row) + S.scroll - returning * lh;
   linesEl.style.transform = pagesEl.style.transform = `translate3d(0,${y}px,0)`;
 
   // Going back onto the sheet before, the one being left stays until it has rolled away.
@@ -1402,7 +1447,7 @@ function place(moveMs, feedMs, ease = EASE_STEP) {
   const down = S.paperEnd - (y - TOP_ROWS * lh), k = Math.floor(down / S.pitch);
   underEl.hidden = !(k >= 0 && k < n && down - k * S.pitch <= S.ph);
 
-  const hx = S.left + (S.margin + col) * chw;
+  const hx = S.left + (S.margin + col * (1 - returning)) * chw;
   head.style.transform = `translate3d(${hx}px,${ly}px,0)`;
   beam.style.transform = `translate3d(${hx + chw / 2}px,${ly - lh * 2.2}px,0)`;
   ta.style.transform = `translate3d(${Math.max(0, Math.min(hx, S.vw - 24))}px,${ly}px,0)`;
@@ -1411,6 +1456,9 @@ function place(moveMs, feedMs, ease = EASE_STEP) {
 
 function measure() {
   const position = S.lines.length ? capturePosition() : null;
+  // A narrower line may wrap before the caret. Only anchor to the old line
+  // start if the reader actually rolled the paper away from the caret.
+  if (position && S.scroll === 0) position.view = position.caret;
   const vv = window.visualViewport;
   S.vw = window.innerWidth;
   S.vh = Math.round(vv ? vv.height : window.innerHeight);
@@ -1723,6 +1771,8 @@ function onInput() {
     ta.setSelectionRange(c, c);
   }
   const old = S.text;
+  // Undo and redo can empty the preview without a native input event.
+  if (SHOWCASE && !LINE_PREVIEW && Boolean(old) !== Boolean(v)) ta.dispatchEvent(new Event('previewchange'));
   if (!composing) {                         // (a character being put together is noted once it is done)
     const from = composedFrom || { text: old, caret: S.caret, anchor: S.anchor };
     composedFrom = null;
@@ -2013,7 +2063,7 @@ ta.addEventListener('keydown', e => {
 
 // Global shortcuts respect the control that currently owns keyboard focus.
 document.addEventListener('keydown', e => {
-  if (e.defaultPrevented || $('readingHelp')?.open || $('settingsDialog')?.open) return;
+  if (e.defaultPrevented || $('readingHelp')?.open || $('settingsDialog')?.open || $('demoOffer')?.open) return;
   wake();
   if (e.key === 'F6') {
     e.preventDefault();
@@ -2076,7 +2126,7 @@ room.addEventListener('pointerup', event => {
 
 // rolling the paper back to reread
 room.addEventListener('wheel', e => {
-  if (e.ctrlKey) return;                   // browser or desktop zoom keeps its native wheel gesture
+  if (e.ctrlKey || SHOWCASE) return;        // Leave zoom and scrolling the product page to the browser.
   if (spread.open) return;                  // the pages scroll by themselves
   if (drawer.open) {                        // the drawer scrolls by itself; the paper stays put
     if (!drawer.has(e.target)) e.preventDefault();
@@ -2088,7 +2138,7 @@ room.addEventListener('wheel', e => {
 let touchY = null;
 room.addEventListener('touchstart', e => { touchY = drawer.open || spread.open ? null : e.touches[0].clientY; slack = 0; wake(); }, { passive: true });
 room.addEventListener('touchmove', e => {
-  if (touchY === null) return;
+  if (touchY === null || SHOWCASE) return;
   const y = e.touches[0].clientY;
   roll(y - touchY);
   touchY = y;
@@ -2103,7 +2153,7 @@ room.addEventListener('touchend', () => { touchY = null; });
  * the side: they land on the floor as a ball of paper, and a ball can be
  * smoothed out again. Only the oldest balls are ever really gone.
  * ------------------------------------------------------------------ */
-// Open the app with #demo for a drawer of these to try things on; nothing is saved then.
+// Open the app with #demo for a drawer of these to try things on, beside a draft of one's own.
 const DEMO_NAMES = ['The ferry', '', 'The bell, chapter four', 'Second draft', '', ''];
 const DEMO_SHEETS = [
   'The ferry left at six, and by the time the harbour lights had thinned to a string of beads behind us I had already decided not to come back. Nobody on deck knew that yet, least of all my brother, who stood at the rail counting gulls as if they owed him money. I let him count. There would be time enough for the rest of it once the island was out of sight.',
@@ -3008,7 +3058,7 @@ const drawer = (() => {
     if (!c || c.text !== sh.text) counted.set(sh, c = { text: sh.text, n: (sh.text.match(/\S+/g) || []).length });
     return c.n;
   }
-  const noteOf = sh => day(sh.at) + ', ' + words(wordsOf(sh).toLocaleString('en-US')) +
+  const noteOf = sh => (DEMO && TypelightDemo.isSample(sh.id) ? 'Sample' : day(sh.at)) + ', ' + words(wordsOf(sh).toLocaleString('en-US')) +
     (sheetsOf(sh) > 1 ? ', ' + sheetsOf(sh) + ' pages' : '') +
     (desktop?.placeOf?.(sh.id) ? ', in ' + desktop.placeOf(sh.id) : '');
   // what the renderer of crumpled paper wants to know about a sheet
@@ -3022,10 +3072,6 @@ const drawer = (() => {
   }
 
   function load() {
-    if (DEMO) {
-      sheets = DEMO_SHEETS.map((text, i) => ({ id: 'demo' + i, text, at: Date.now() - (i * 6 + 2) * 864e5, ...(DEMO_NAMES[i] && { title: DEMO_NAMES[i] }) }));
-      return;
-    }
     try {
       const d = JSON.parse(store.get(PILE_KEY) || '{}');
       const ok = x => x && typeof x.id === 'string' && typeof x.text === 'string';
@@ -3109,8 +3155,13 @@ const drawer = (() => {
       b.querySelector('.body').setAttribute('aria-hidden', 'true');
       b.querySelector('.slip').setAttribute('aria-hidden', 'true');
     } else {
-      b.setAttribute('aria-label', 'Start a new text');
-      b.innerHTML = '<span class="body"><span class="ghost">A blank sheet</span></span>';
+      const next = DEMO && S.documentId === TypelightDemo.DRAFT_ID;
+      const title = next ? 'Start another draft' : DEMO ? 'Return to your draft' : 'A blank sheet';
+      const note = next ? (returningWriter ? 'Keep every draft on desktop' : 'On desktop') : '';
+      b.setAttribute('aria-label', next ? title + ' on desktop' : DEMO ? title : 'Start a new text');
+      b.innerHTML = next
+        ? `<span class="demo-next">＋ ${title}<small>${note}</small></span>`
+        : `<span class="body"><span class="ghost">${title}</span></span>`;
     }
     return b;
   }
@@ -3215,6 +3266,8 @@ const drawer = (() => {
     if (!v) { letGo(); if (naming) naming.blur(); }
     open = v;
     if (v) well.scrollTop = 0;
+    // The drawer can render before the editor restores the personal draft.
+    if (v && DEMO) pile.querySelector('.leaf:not([data-id])')?.replaceWith(leaf(null));
     root.classList.toggle('drawer-open', v);
     el.inert = binEl.inert = !v;
     $('desk').inert = v;
@@ -3483,6 +3536,8 @@ const drawer = (() => {
     // browsers report every click inside a button as a click on the button.)
     const slip = b.querySelector('.slip'), r = slip && slip.getBoundingClientRect();
     if (r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) { name(b, false); return; }
+    // A second personal sheet would disappear on reload in the demo.
+    if (DEMO && !b.dataset.id) { set(false); $('bNew').click(); return; }
     swap(b.dataset.id || null);
   });
   // with the keyboard: arrows go from sheet to sheet, Alt with an arrow moves the sheet,
@@ -4063,7 +4118,12 @@ function kept(what, ok) {
 // again: the text in the machine, the drawer and the floor, as they are now.
 let behind = false;
 window.addEventListener('storage', e => {
-  if (DEMO || e.storageArea !== localStorage) return;
+  if (SHOWCASE || e.storageArea !== localStorage) return;
+  if (DEMO) {                               // the demo's draft, written in another tab
+    if (e.key === TypelightDemo.DRAFT_KEY) { demoStore.refresh(); behind = true; }
+    if (e.key === TypelightDemo.PREF_KEY || e.key === null) syncDemoSound();
+    return;
+  }
   if (e.key === PREF_KEY) { readPrefs(); paintPrefs(); accessibility.refresh(); accessibility.initialize(); return; }
   // A cursor move in another tab must not discard this tab's pending writing.
   if (e.key === null || e.key === TEXT_KEY || e.key === AT_KEY || e.key === TITLE_KEY || e.key === PILE_KEY) behind = true;
@@ -4139,6 +4199,12 @@ function wake() { hud.classList.remove('quiet'); }
 function savePrefs() {
   kept('preferences', store.set(PREF_KEY, JSON.stringify({ sound: S.sound, volume: S.volume, lamp: S.lamp, reading: S.reading, zoom: S.zoom })));
 }
+function syncDemoSound() {
+  S.sound = demoStore.sound;
+  paintPrefs();
+  writingOptions.refresh();
+}
+if (DEMO) window.addEventListener('pageshow', event => { if (event.persisted) syncDemoSound(); });
 function paintPrefs() {
   snd.setVolume();
   root.style.setProperty('--lamp', LAMPS[S.lamp]);
@@ -4199,8 +4265,11 @@ function saveFile() {
 function saveShortcut(e) {
   if (e.shiftKey) { saveFile(); return; }
   if (desktop) { desktop.saveNow().catch(() => {}); return; }
-  if (DEMO) { flash('This demo does not save. Export text… downloads a copy.', 5000); return; }
   persist();
+  if (DEMO && !unsaved.size && S.documentId !== TypelightDemo.DRAFT_ID) {
+    flash('Sample texts start afresh on every visit. Your draft is kept in this browser.', 5000);
+    return;
+  }
   flash(unsaved.size ? 'Not saved: this browser would not store it. Export text… downloads a copy.' : 'Saved in this browser.', unsaved.size ? 6000 : 2600);
 }
 // The file a text is saved to is named after the text, if it has been given a name.
@@ -4225,6 +4294,9 @@ if (desktop) {
   $('bSave').textContent = 'Save a copy…';
   $('bSave').title = 'Save a separate copy of this text somewhere else, as a .txt file';
   $('bOpen').title = 'Open a text file to edit it where it lies, or a backup; files can also be dropped on the window';
+} else if (DEMO) {
+  $('bOpen').title = 'The demo can’t open files. Paste text into your draft instead';
+  $('bNew').title = 'The demo keeps one draft. Return to it from a sample';
 }
 for (const b of hud.querySelectorAll('nav button')) {
   b.addEventListener('pointerdown', e => e.preventDefault());   // typing focus stays on the paper
@@ -4244,6 +4316,7 @@ $('bSound').addEventListener('pointerenter', e => { e.currentTarget.dataset.help
 // anywhere on the page. A text file is read as UTF-8 and its lines are ended the one way;
 // its name, less the ending, becomes the name of the text.
 function pickFiles() {
+  if (DEMO) { openFiles([]); return; }
   if (desktop) { desktop.openFiles(); return; }
   const pick = document.createElement('input');
   pick.type = 'file';
@@ -4253,6 +4326,7 @@ function pickFiles() {
   pick.click();
 }
 async function openFiles(files) {
+  if (DEMO) { demoOffer('open'); return; }
   const { items, backup, not } = await TypelightImport.readFiles(files);
   drawer.bring(items, { machine: !backup && files.length === 1, not });
   ta.focus({ preventScroll: true });
@@ -4263,7 +4337,7 @@ window.addEventListener('dragover', e => {
 window.addEventListener('drop', e => {
   if (!e.dataTransfer || !e.dataTransfer.files.length) return;
   e.preventDefault();                       // (the browser would leave the page for the file)
-  if (ta.disabled) return;
+  if (SHOWCASE || ta.disabled) return;
   if (desktop) desktop.importFiles([...e.dataTransfer.files]).catch(() => flash('Could not import the file.'));
   else openFiles([...e.dataTransfer.files]);
 });
@@ -4301,7 +4375,8 @@ window.addEventListener('beforeprint', () => { const o = $('print'); if (o) o.re
 window.addEventListener('afterprint', () => { const o = $('print'); if (o) o.remove(); });
 
 // A word said for a moment where the word count is.
-function flash(msg, ms = 2600) {
+function flash(msg, ms = 2600, limit = false) {
+  if (DEMO) { demoNotice(msg, ms, limit); wake(); return; }
   countEl.textContent = msg;
   countEl.dataset.said = 'true';            // (on the desktop a note above the toolbar, while it is said)
   clearTimeout(saveTimer);
@@ -4314,6 +4389,26 @@ $('bBackup').addEventListener('click', () => drawer.backup());
 $('bOpen').addEventListener('click', pickFiles);
 $('bFind').addEventListener('click', () => { if (find.open) find.close(); else find.start(); });
 $('bNew').addEventListener('click', () => {
+  // The demo keeps one text of the visitor's own: New text brings it back from among the samples.
+  if (DEMO) {
+    const own = TypelightDemo.DRAFT_ID;
+    if (S.documentId === own) { demoOffer('new'); return; }
+    drawer.swap(own);
+    let onFloor = false;
+    try { onFloor = (JSON.parse(store.get(PILE_KEY) || '{}').bin || []).some(x => x && x.id === own); } catch { /* none */ }
+    if (S.documentId !== own && !onFloor) {   // emptied and put away: a blank sheet is the draft now
+      drawer.swap(null);
+      S.documentId = own;
+      S.title = 'Your draft';
+      edits.select(own, S.text);
+      paintTitle();
+      persist();
+    }
+    flash(S.documentId !== own ? 'Your draft is on the floor. Open the drawer and click it to smooth it out.'
+      : 'Your draft is back in the machine.', 6000);
+    ta.focus({ preventScroll: true });
+    return;
+  }
   const kept = S.text.trim() !== '';
   drawer.swap(null);                        // nothing is thrown away: the sheet goes into the drawer
   if (kept && !desktopToolbar) {
@@ -4332,6 +4427,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) persi
  * Start
  * ------------------------------------------------------------------ */
 function readPrefs() {
+  if (DEMO) S.sound = demoStore.sound;
   try {
     const p = JSON.parse(store.get(PREF_KEY) || '{}');
     Object.assign(S, TypelightAccessibility.preferences(p));
@@ -4355,10 +4451,11 @@ paintTitle = writingOptions.paintName;
 const settingsPanel = TypelightSettings.install({ state: S, host: desktop,
   setLamp(level) { S.lamp = level; paintPrefs(); savePrefs(); },
   backup: () => $('bBackup').click() });
+if (DEMO) $('demoHistory')?.addEventListener('click', () => demoOffer('history'));
 TypelightTooltips.install();
 paintPrefs();
 
-snd.load().then(paintPrefs);
+if (!LINE_PREVIEW) snd.load().then(paintPrefs);
 
 S.text = store.get(TEXT_KEY) || '';
 S.at = Number(store.get(AT_KEY)) || Date.now();
@@ -4369,8 +4466,10 @@ edits.select(S.documentId, S.text);
 ta.value = S.text;
 S.anchor = S.caret = S.text.length;
 light.init();
-drawerLight.init();
-spread.init();
+if (!LINE_PREVIEW) {
+  drawerLight.init();
+  spread.init();
+}
 measure();
 restorePosition(initialDocument);
 place(0, 0);
@@ -4378,7 +4477,7 @@ renderLines();
 accessibility.initialize();
 TypelightMetal.install({ rail: document.querySelector('.rail'), head, shading: $('gl') });
 persist();
-ta.focus({ preventScroll: true });
+if (!SHOWCASE) ta.focus({ preventScroll: true });   // (the website keeps the focus until the visitor types)
 pinCaret();
 
 ta.addEventListener('select', rememberPosition);
@@ -4406,21 +4505,33 @@ for (const type of ['keydown', 'pointerdown', 'wheel']) {
   window.addEventListener(type, skipSplash, { capture: true, once: true, passive: true });
 }
 ignite();
+if (SHOWCASE) {
+  skipSplash();
+  const stamp = document.createElement('div');
+  stamp.className = 'desk-mark';
+  stamp.setAttribute('aria-hidden', 'true');
+  $('desk').append(stamp);
+  $('editorInstructions').textContent = 'Escape returns to the website. Choose “Continue writing online” to save your words in this browser.';
+  if (LINE_PREVIEW) {
+    root.classList.add('line-preview');
+    window.previewLine = TypelightShowcase.linePreview({ state: S, ta, layout, place, renderLines });
+  } else TypelightShowcase.install({
+    type(text) { ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, 'end'); onInput(); },
+    setSound(on) { S.sound = on; paintPrefs(); },
+    focus: () => ta.focus({ preventScroll: true }),
+    reset() { edits.clear(); setText(''); },
+    reduce,
+  });
+}
 
 // Kept for working without a connection (see sw.js). Not from a file:// page, where it cannot be.
-if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (!publicDemo && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !SHOWCASE) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 const showName = () => root.classList.add('fonts');
 setTimeout(showName, 450);
 
 // Adding or removing #demo in the address bar does not load the page again by itself.
 window.addEventListener('hashchange', () => { if (isDemo() !== DEMO) location.reload(); });
-if (DEMO) {
-  const tag = document.createElement('span');
-  tag.textContent = 'Demo: nothing is saved';
-  countEl.after(tag);
-  tag.style.marginLeft = '14px';
-}
 
 window.addEventListener('resize', measure);
 if (window.visualViewport) window.visualViewport.addEventListener('resize', measure);

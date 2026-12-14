@@ -37,7 +37,7 @@ function node() {
 function drawer(sheets) {
   const pile = node(), notes = [], pages = [];
   let lightSizes = 0;
-  const context = { sheets, pile, bin: [], binEl: node(), root: node(), open: false, sought: false,
+  const context = { DEMO: false, sheets, pile, bin: [], binEl: node(), root: node(), open: false, sought: false,
     S: { dl: 100, vw: 1000, dw: 700, drop: 400, vh: 800, hud: 50 },
     document: { createElement: node }, seedOf: () => 1, hash: () => .5, esc: value => value,
     TypelightAccessibility: { documentName: sheet => sheet.title || sheet.text },
@@ -61,6 +61,20 @@ test('drawer rendering computes each leaf note once and keeps accessibility desc
   assert.equal(leaf.querySelector('.body').getAttribute('aria-hidden'), 'true');
   assert.equal(h.pile.children[2].classList.contains('thick'), true);
   assert.equal(h.lightSizes, 1);
+});
+
+test('the demo drawer distinguishes returning to a draft from creating a second one', () => {
+  const h = drawer([]);
+  h.context.render();
+  assert.equal(h.pile.children[0].getAttribute('aria-label'), 'Start a new text');
+  h.context.DEMO = true;
+  h.context.TypelightDemo = { DRAFT_ID: 'draft' };
+  h.context.returningWriter = false;
+  h.context.render();
+  assert.equal(h.pile.children[0].getAttribute('aria-label'), 'Return to your draft');
+  h.context.S.documentId = 'draft';
+  h.context.render();
+  assert.equal(h.pile.children[0].getAttribute('aria-label'), 'Start another draft on desktop');
 });
 
 test('standalone drawer arrangement still refreshes changed notes and thickness', () => {

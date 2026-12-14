@@ -23,7 +23,7 @@ function harness() {
   const persist = () => values.set('typelight.text', state.text);
   timers.set(1, persist);
   const context = {
-    S: state, store, localStorage: store, DEMO: false, TypelightDocuments,
+    S: state, store, localStorage: store, DEMO: false, SHOWCASE: false, TypelightDocuments,
     TEXT_KEY: 'typelight.text', AT_KEY: 'typelight.edited', TITLE_KEY: 'typelight.title',
     PILE_KEY: 'typelight.drawer', DOCUMENT_KEY: 'typelight.document', PREF_KEY: 'typelight.prefs',
     window: { addEventListener: (type, callback) => listeners.set(type, callback) },
@@ -99,4 +99,11 @@ test('clearing shared storage is treated as a real external library change', () 
   assert.notEqual(h.state.documentId, 'first');
   assert.equal(h.historyCleared, 1);
   assert.equal(h.timers.has(1), false);
+});
+
+test('the introductory sheet ignores storage events from real documents', () => {
+  const h = harness();
+  h.context.SHOWCASE = true;
+  h.event('typelight.text');
+  assert.equal(h.isBehind(), false);
 });

@@ -17,6 +17,7 @@
     "test:desktop": "electron tests/electron-smoke.cjs && electron tests/recovery-runtime.cjs && electron tests/writing-runtime.cjs",
     "test:performance": "node tools/benchmark.cjs",
     "test:upgrade": "node tools/check-upgrade.cjs",
+    "build:public": "node tools/build-public.cjs",
     "build:mac": "electron-builder --mac --publish never",
     "build:win": "electron-builder --win --x64 --publish never",
     "build:linux": "electron-builder --linux --x64 --publish never",

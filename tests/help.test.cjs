@@ -43,6 +43,6 @@ test('every listed shortcut renders on every platform, and desktop-only keys sta
 test('help says where texts are kept for the browser, the desktop, and the demo', () => {
   assert.match(content(), /in this browser only/);
   assert.match(content({ desktop: true }), /file in your texts folder/);
-  assert.match(content({ demo: true }), /nothing you write here is saved/);
+  assert.match(content({ demo: true }), /draft is saved as you write, in this browser only/);
   assert.doesNotMatch(content(), /<input|<output/, 'Help holds no settings');
 });

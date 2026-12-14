@@ -7,6 +7,18 @@ The desktop product and public demo release checklist is in [MVP.md](MVP.md).
 See [BUSINESS.md](BUSINESS.md) for the commercial direction and validation plan.
 The items below retain the detailed prototype notes.
 
+## Website launch
+
+- [ ] Choose a public contact for support and requests to stop receiving
+      launch notices. Add it to the footer and explain how requests are handled.
+- [ ] Set the beta inbox in `data-recipient` in `site/index.html` once it is
+      monitored. Test a launch request and an opt-out before inviting visitors.
+      Until then the email action only shares the desktop link.
+- [ ] Verify the production URL in the prepared email and publish the final
+      platform, licence, upgrade and refund details before accepting payments.
+- [ ] Decide whether to collect aggregate conversion counts. The website only
+      emits local events. An email click cannot confirm a request or a sale.
+
 ## Getting text in and out
 
 - [x] Select, copy, cut, and replace part of the text with mouse and keyboard;

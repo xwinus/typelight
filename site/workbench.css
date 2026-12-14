@@ -1,0 +1,50 @@
+.workbench {
+  width: min(var(--width), clamp(720px, 100svh, 1000px)); margin: 0 auto; text-align: center;
+  padding: clamp(70px, 8vw, 125px) 0 32px;
+}
+.workbench .label, .views { justify-content: center; }
+.workbench .label::after { content: ""; width: 34px; height: 1px; background: currentColor; opacity: .7; }
+.workbench h2 { margin-bottom: 22px; }
+.workbench .lead { max-width: 57ch; margin: auto; color: var(--ui-ink-2); }
+.views { display: flex; gap: clamp(16px, 4vw, 54px); margin: 28px auto 34px; }
+.views button {
+  position: relative; font: 16px/1.2 var(--type); min-height: 46px; color: var(--ui-ink-2);
+}
+.views button:hover { color: var(--ui-ink); }
+.views button[aria-pressed=true] { color: var(--ui-lamp); }
+.views button::after {
+  content: ""; position: absolute; inset: auto 0 0; height: 1px; background: var(--ui-lamp);
+  box-shadow: 0 0 9px #ffbd5b88; transform: scaleX(0); transition: transform .24s var(--ease);
+}
+.views button[aria-pressed=true]::after { transform: none; }
+.workbench figure { margin: 0 auto; position: relative; }
+.screens {
+  display: block; cursor: zoom-in; width: 100%; aspect-ratio: 8/5; position: relative; overflow: hidden;
+  border-radius: 12px; box-shadow: 0 22px 65px #070403a6, 0 3px 4px #0e0808;
+  transform: perspective(1450px) rotateX(var(--tilt, 0deg));
+  background: #18100d;
+}
+.screens::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  box-shadow: inset 0 1px 1px #fff8, inset 0 0 0 1px #fff2; pointer-events: none;
+}
+.screens img {
+  display: block; width: 100%; height: 100%; object-fit: cover;
+  animation: desk-in .32s ease-out;
+}
+.screens svg {
+  position: absolute; bottom: 14px; right: 14px; width: 38px; height: 38px; padding: 9px;
+  background: var(--ui-glass); border: 1px solid var(--ui-rim); border-radius: 50%;
+}
+.screens:is(:hover, :focus-visible) svg { color: var(--ui-lamp); border-color: var(--ui-lamp-line); }
+.workbench figcaption { margin-top: 24px; color: var(--ui-ink-2); font: italic 16px/1.55 var(--type); }
+@media (max-width: 900px) {
+  .workbench { padding-top: 100px; }
+}
+@media (max-width: 620px) {
+  .views { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-block: 20px 24px; }
+  .views button { font-size: 14px; min-height: 56px; text-wrap: balance; }
+  .workbench figcaption { font-size: 14px; margin-top: 16px; }
+  .screens { border-radius: 7px; }
+  .screens svg { bottom: 6px; right: 6px; width: 30px; height: 30px; padding: 6px; }
+}

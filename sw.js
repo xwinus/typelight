@@ -5,11 +5,15 @@
 // new version in its address), so it comes from here first.
 //
 // Change CACHE when the list below changes: the old cache is then thrown away.
-const CACHE = 'typelight-9';
+const CACHE = 'typelight-24';
 const SHELL = [
   './',
   'editor/import.js',
   'editor/document-session.js',
+  'editor/demo.js?v=21',
+  'editor/demo.css?v=21',
+  'editor/showcase.js?v=24',
+  'editor/showcase.css?v=20',
   'editor/writing-options.js',
   'editor/writing-options.css',
   'editor/find.js',
@@ -17,7 +21,7 @@ const SHELL = [
   'editor/selection.js',
   'editor/help.js',
   'editor/help.css',
-  'editor/settings.js',
+  'editor/settings.js?v=21',
   'editor/settings.css',
   'editor/accessibility.js',
   'editor/accessibility.css',
@@ -26,8 +30,10 @@ const SHELL = [
   'editor/motion.css',
   'editor/metal.js',
   'editor/metal.css',
+  'editor/desk-mark.css',
   'manifest.webmanifest',
   'logo.svg',
+  'logo-mark.svg',
   'apple-touch-icon.png',
   'icons/icon-192.png',
   'icons/icon-512.png',
@@ -68,9 +74,17 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
+  // Only the app's own page is kept as the page: the website (site/) beside it is left to the network.
+  if (url.pathname.startsWith(new URL('site/', self.registration.scope).pathname)) return;
+  if (req.mode === 'navigate' && !isAppPage(url)) return;
   const fresh = req.mode === 'navigate' || url.pathname.endsWith('/sounds/manifest.json');
   e.respondWith(fresh ? networkFirst(req) : cacheFirst(req));
 });
+
+function isAppPage(url) {
+  const app = new URL('./', self.registration.scope).pathname;
+  return url.pathname === app || url.pathname === app + 'index.html';
+}
 
 async function networkFirst(req) {
   const cache = await caches.open(CACHE);

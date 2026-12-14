@@ -1,0 +1,56 @@
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.button {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 12px; min-height: 46px; font: 400 16px/1.25 var(--type);
+}
+.button > span { padding-top: 3px; }
+
+/* The same dark metal, brass index and small light as the writing head. */
+.primary {
+  position: relative; padding: 0 25px; min-height: 54px; gap: 20px;
+  font-size: 18px; font-weight: 700; color: #fff3d9;
+  background: radial-gradient(ellipse 75% 100% at 50% 0, #ffcb8030, transparent),
+    linear-gradient(#443d35, #201e1c 76%);
+  border-radius: 6px 6px 10px 10px; border: 1px solid #d5ab704d;
+  border-top-color: #efd0a099; border-bottom-color: #211a15;
+  box-shadow: inset 0 1px 0 #fff3, inset 0 -1px 0 #ffffff17,
+    0 2px 0 #100e0c, 0 8px 18px #09070680;
+  text-shadow: 0 1px 2px #100c09;
+  transition: transform .18s, border-color .25s, box-shadow .25s;
+}
+.primary::before {
+  content: ""; position: absolute; top: -2px; left: 50%; translate: -50%;
+  width: 14px; height: 3px; border-radius: 3px 3px 1px 1px; background: #fff4dc;
+  box-shadow: 0 0 6px 1px #ffd898cc, 0 -2px 20px 4px #ffb45f66;
+  transition: box-shadow .25s;
+}
+.primary svg { color: var(--ui-lamp); transition: transform .3s var(--ease); }
+.primary:is(:hover, :focus-visible) { border-color: #efcb907d; }
+.primary:is(:hover, :focus-visible)::before { box-shadow: 0 0 8px 2px #ffd898, 0 -2px 28px 8px #ffb45f77; }
+.primary:is(:hover, :focus-visible) svg { transform: translateX(3px); }
+.primary:active { transform: translateY(2px); box-shadow: inset 0 1px 4px #0006, 0 3px 8px #0006; }
+.text-link { color: var(--ui-ink); }
+.text-link > span {
+  text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px;
+  text-decoration-color: #e4c59b80; transition: text-decoration-color .2s;
+}
+.text-link svg { color: var(--ui-lamp); width: 19px; height: 19px; }
+.text-link:is(:hover, :focus-visible) { color: var(--ui-lamp); }
+.text-link:is(:hover, :focus-visible) span { text-decoration-color: currentColor; }
+
+/* Keep document decisions consistent with the editor's dialogs. */
+dialog.glass { width: min(500px, 94vw); border-radius: 20px; padding: clamp(18px, 4vw, 28px); }
+dialog::backdrop { background: var(--ui-scrim); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+dialog h2 { font: 600 21px/1.3 var(--ui-font); letter-spacing: -.02em; margin: 0 0 12px; }
+dialog p { font-size: 15px; color: var(--ui-ink-2); }
+dialog textarea {
+  width: 100%; min-height: 100px; margin: 18px 0; padding: 14px; color: var(--ui-ink);
+  font: 16px/1.5 var(--type); border: 1px solid var(--ui-edge); border-radius: 10px; background: var(--ui-well);
+}
+dialog .actions { gap: 8px; }
+dialog .button { padding: 0 15px; font: 500 14px var(--ui-font); border-radius: 10px; }
+.confirm { background: var(--ui-lamp); color: var(--ui-lamp-ink); }
+.confirm:hover { background: #ffdda4; }
+@media (max-width: 410px) {
+  dialog .button { width: 100%; }
+}

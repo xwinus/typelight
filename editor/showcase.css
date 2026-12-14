@@ -1,0 +1,23 @@
+/* The product page supplies its own controls. Keep the editor's paper,
+   typography, ink, rail and carriage at their normal size. */
+.showcase .hud, .showcase .reading-help-button, .showcase .splash { display: none; }
+.showcase .beam { animation: none; }
+.showcase body, .showcase .room { overscroll-behavior: auto; touch-action: pan-y; }
+
+/* Leave space above the brass mark for the site's navigation. */
+.showcase .desk-mark { top: clamp(98px, 16vh, 185px); }
+.showcase.line-preview .desk-mark { top: 6vh; }
+
+@media (max-width: 520px) {
+  .showcase .desk-mark { top: clamp(94px, calc(50vh - 253px), 145px); }
+}
+@media (max-width: 399px) and (max-height: 760px) {
+  .showcase .desk-mark { display: none; }
+}
+
+/* Light the whole introduction until the visitor starts their own draft. */
+.showcase .light-gl, .showcase .light { transition: opacity .55s; }
+.showcase.cover .light-gl, .showcase.cover .light { opacity: .73; }
+@media (prefers-reduced-motion: reduce) {
+  .showcase .light-gl, .showcase .light { transition: none; }
+}

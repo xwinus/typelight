@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Typelight — A digital typewriter for distraction-free writing</title>
+  <meta name="description" content="Write stories, poems and journals to the sound of real typewriter keys. Try Typelight for free in your browser. No sign-up required.">
+  <meta name="theme-color" content="#13100f">
+  <meta name="color-scheme" content="dark">
+  <script>
+    // Keep the static sheet for visitors without JavaScript or a working editor.
+    document.documentElement.classList.add('starting');
+    setTimeout(() => document.documentElement.classList.remove('starting'), 5000);
+  </script>
+  <meta property="og:title" content="Typelight — The joy of writing">
+  <meta property="og:description" content="A digital typewriter for distraction-free writing. Try it in your browser.">
+  <meta property="og:image" content="assets/img/og.jpg">
+  <meta property="og:image:alt" content="A story taking shape in the warm light of Typelight’s writing lamp">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/courier-prime-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../editor/theme.css">
+  <link rel="stylesheet" href="fonts.css?v=e37048b6098b">
+  <link rel="stylesheet" href="site.css?v=f556ea77291b">
+  <link rel="stylesheet" href="controls.css?v=988d789a2123">
+  <link rel="stylesheet" href="pricing.css?v=063363aef5c0">
+  <link rel="stylesheet" href="navigation.css?v=a9f05cb6276b">
+  <link rel="stylesheet" href="hero.css?v=3cae66cab6e0">
+  <link rel="stylesheet" href="scenes.css?v=69ad4c979d29">
+  <link rel="stylesheet" href="workbench.css?v=e340c217c647">
+  <script defer src="../editor/demo.js?v=21"></script>
+  <script defer src="../editor/showcase.js?v=24"></script>
+  <script defer src="site.js?v=c24b25bd6cd2"></script>
+  <script defer src="product.js?v=c3bc71f8d78a"></script>
+  <script defer src="material.js?v=90b0da2b0501"></script>
+  <script defer src="playback.js?v=98ae99ec5fe9"></script>
+  <script defer src="line.js?v=a27231db28c2"></script>
+  <script defer src="light.js?v=43d9b52c346a"></script>
+  <script defer src="stories.js?v=89ac9bacc707"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <svg class="symbols" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="wave" viewBox="0 0 24 24"><path d="M2 10v4m4-8v12m4-16v20m4-15v10m4-12v14m4-9v4"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8z" fill="currentColor"/></symbol>
+    <symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></symbol>
+  </svg>
+  <canvas class="wood" aria-hidden="true" hidden></canvas>
+  <header class="top">
+    <a class="brand" href="#top">Typelight</a>
+    <nav id="links" aria-label="Sections">
+      <a href="#experience">Experience</a>
+      <a href="#files">Desktop</a>
+      <a href="#price">Pricing</a>
+      <a href="#questions">FAQ</a>
+      <a class="nav-demo" href="../index.html#demo" data-demo><span>Try the free demo</span> ↗</a>
+    </nav>
+    <div class="desk-tools">
+      <button class="sound" type="button" aria-label="Typing sound" aria-pressed="false" data-sound>
+        <svg aria-hidden="true"><use href="#wave"/></svg><span>Sound off</span>
+      </button>
+      <button type="button" class="lighting" data-light aria-pressed="false" aria-label="Daylight">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>
+        <span>Daylight</span>
+      </button>
+    </div>
+    <button class="menu" type="button" aria-controls="links" aria-expanded="false">Menu</button>
+  </header>
+
+  <main id="main">
+    <div class="sequence">
+      <section class="hero" aria-labelledby="headline">
+        <div class="machine">
+          <div class="camera">
+            <div class="still">
+              <h1 id="headline" data-headline>Typelight is a digital typewriter for your first draft.
+Hear the keys. Follow the light. Write without distractions.</h1>
+            </div>
+            <iframe title="Type on this sheet. Choose “Continue writing online” to save your words in this browser."
+              src="../index.html#showcase" data-stage tabindex="-1" inert></iframe>
+          </div>
+          <button class="nudge" type="button" hidden>Start typing…</button>
+          <div class="inspiration" hidden>
+            <p>Need a little inspiration?</p>
+            <button type="button" data-starter>Give me a first line</button>
+          </div>
+          <div class="writing" hidden>
+            <button type="button" data-back aria-keyshortcuts="Escape">
+              <svg aria-hidden="true"><use href="#arrow"/></svg>Back<kbd aria-hidden="true">Esc</kbd>
+            </button>
+            <div class="continue" hidden>
+              <a class="button primary" href="../index.html#demo" data-demo aria-describedby="save-note">
+                <span>Continue <span>writing </span>online</span><svg aria-hidden="true"><use href="#arrow"/></svg>
+              </a>
+              <p id="save-note">Saves in this browser</p>
+            </div>
+          </div>
+        </div>
+        <div class="intro">
+          <a class="button primary" href="../index.html#demo" data-demo><span>Try the free demo</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <div class="intro-detail">
+            <p class="fine">One draft · No sign-up</p>
+            <a href="#files" class="desktop-link">Desktop app <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <a href="#experience" class="explore" aria-label="Scroll down to see how Typelight works">
+          <svg aria-hidden="true" viewBox="0 -6 32 40">
+            <path d="M5 -4l11 8 11-8" opacity="0"/>
+            <path d="M5 5l11 8 11-8"/>
+            <path d="M5 14l11 8 11-8"/>
+          </svg>
+        </a>
+      </section>
+
+      <section id="experience" class="imprint" data-lamp=".72">
+        <div class="copy">
+          <p class="label">The experience</p>
+          <h2>One line <em>at a time.</em></h2>
+          <p>A warm light follows each letter. The paper rolls up beneath your words. Every keystroke carries the sound of a real mechanical typewriter.</p>
+          <button type="button" class="button text-link" data-listen hidden>
+            <svg aria-hidden="true"><use href="#play"/></svg><span>Hear it in action</span>
+          </button>
+          <p class="fine" data-audio-error role="status"></p>
+        </div>
+        <div class="product" data-depth>
+          <img src="assets/img/app-writing.webp" alt="The Typelight editor with the lamp illuminating the current line on a draft of The night train." width="2000" height="1250">
+        </div>
+      </section>
+    </div>
+
+    <section class="workbench" aria-labelledby="tools-title" data-lamp=".52">
+      <p class="label">The editor</p>
+      <h2 id="tools-title">A typewriter <em>with undo.</em></h2>
+      <p class="lead">Rewrite a sentence, check your word count or step back and see the whole story. The tools fade away as you type.</p>
+      <div class="views" role="group" aria-label="Preview the editor">
+        <button type="button" aria-pressed="true" data-view="pages">Page overview</button>
+        <button type="button" aria-pressed="false" data-view="find">Find &amp; replace</button>
+        <button type="button" aria-pressed="false" data-view="reading">Reading mode</button>
+      </div>
+      <figure>
+        <a class="screens" data-depth href="assets/img/pages.jpg" target="_blank" rel="noopener" aria-label="Open full-size editor preview in a new tab">
+          <img src="assets/img/pages.jpg" alt="Pages of a single draft laid out together on the desk." loading="lazy">
+          <img src="assets/img/find.jpg" alt="A word highlighted in the draft with the find and replace panel open." loading="lazy" hidden>
+          <img src="assets/img/reading.jpg" alt="A draft under even light in reading mode." loading="lazy" hidden>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>
+        </a>
+        <figcaption aria-live="polite">See your draft at a glance and jump to a page.</figcaption>
+      </figure>
+    </section>
+
+    <section class="chapter files" id="files" data-lamp=".27">
+      <div class="copy">
+        <p class="label">The desktop app</p>
+        <h2>One draft is <em>just the beginning.</em></h2>
+        <p>The free demo keeps one draft in your browser. On desktop, start a new story, keep a journal and come back to chapter three exactly where you left off.</p>
+        <p>Each sheet saves to its own .txt file in a folder you choose. Miss a paragraph you cut yesterday? Restore an earlier version as a separate copy.</p>
+        <a class="button text-link" href="#desktop"><span>Explore Typelight Desktop</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+      <div class="cabinet" data-depth>
+        <div class="drawer" role="group" aria-label="Example drafts">
+          <button type="button" class="leaf page" aria-pressed="false"><span class="slip">The night train</span><span class="draft">The night train to Vienna was late again.</span></button>
+          <button type="button" class="leaf page" aria-pressed="false"><span class="slip">Low tide</span><span class="draft">The sea left its signature</span></button>
+          <button type="button" class="leaf page" aria-pressed="false"><span class="slip">Morning pages</span><span class="draft">Woke before the alarm.</span></button>
+          <button type="button" class="leaf page" aria-pressed="false"><span class="slip">Dear June</span><span class="draft">Do you remember that little blue house?</span></button>
+        </div>
+        <div class="folder glass" aria-hidden="true">
+          <div>Documents　/　Typelight</div>
+          <ul><li>The night train.txt</li><li>Low tide.txt</li><li>Morning pages.txt</li><li>Dear June.txt</li></ul>
+        </div>
+        <button class="button text-link" type="button" data-files aria-pressed="false">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 19V5h7l3 3h10v11zM2 11h20"/></svg>
+          <span>Show as files</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="price" data-lamp=".34" class="pricing">
+      <p class="label">Pricing</p>
+      <h2>Try the typewriter. <em>Keep the whole desk.</em></h2>
+      <div class="offers page">
+        <article class="offer beta" id="desktop">
+          <h3>Typelight Desktop <small>In development</small></h3>
+          <p class="cost">€19 <span>Planned one-time beta price</span></p>
+          <ul>
+            <li><strong>As many drafts as you like</strong></li>
+            <li>Open and edit existing .txt files</li>
+            <li>Save automatically to your own folder</li>
+            <li>Recover earlier versions as separate copies</li>
+            <li>Write offline in a standalone app</li>
+          </ul>
+          <p class="availability">Planned for macOS, Windows and Linux. No subscription.</p>
+          <a class="button primary" data-launch data-recipient="" hidden>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
+            <span>Email the link</span>
+          </a>
+          <p class="mail-note" data-mail-note></p>
+        </article>
+        <article class="offer browser">
+          <h3>Browser demo</h3>
+          <p class="cost">Free <span>No sign-up or download</span></p>
+          <ul>
+            <li><strong>One personal draft</strong></li>
+            <li>Type or paste text into your draft</li>
+            <li>Save automatically in this browser</li>
+            <li>Keep the current version on this device</li>
+            <li>Try the drawer with sample texts</li>
+          </ul>
+          <p class="availability">The same keys, lighting and editing tools. No time limit.</p>
+          <a class="button text-link" href="../index.html#demo" data-demo><span>Try the free demo</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <p class="mail-note">Copy your words or download a .txt file anytime.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="questions" data-lamp=".5" class="questions">
+      <p class="label">FAQ</p>
+      <h2>Before you <em>begin.</em></h2>
+      <details>
+        <summary>Will I keep what I type here?</summary>
+        <p>The opening sheet is temporary. Choose “Continue writing online” to save your words in the free demo. It keeps one personal draft in this browser on this device. Download a copy before clearing your browser data or leaving a private window.</p>
+      </details>
+      <details>
+        <summary>Can I write a whole novel in Typelight?</summary>
+        <p>A draft can span many pages. Use the page overview to move through a long text, or keep chapters in separate files on desktop. Typelight is built for drafting in plain text. For layout and publishing, take your words into a tool like Word or Scrivener.</p>
+      </details>
+      <details>
+        <summary>Can I edit, undo and search?</summary>
+        <p>Yes. Select, copy and paste text, undo or redo edits, and find and replace words. There’s no built-in spell checker.</p>
+      </details>
+      <details>
+        <summary>How do I move my draft to desktop or another editor?</summary>
+        <p>Choose Export text in the demo to download a .txt file. Open it in Typelight for desktop when available, or copy your words into Word, Scrivener or Google Docs. The browser demo and desktop app don’t sync automatically.</p>
+      </details>
+      <details>
+        <summary>Can I open a text file I already have?</summary>
+        <p>The desktop app opens and edits .txt files where they are. In the browser demo, paste text into your personal draft.</p>
+      </details>
+      <details id="privacy">
+        <summary>Where is my writing stored? Who can see it?</summary>
+        <p>Typelight keeps your demo draft in this browser and desktop documents on your computer. It doesn’t send your words to us. Anyone with access to the same browser profile or files may be able to read your writing. If you choose a synced folder, your sync provider handles those files. The demo counts your first three visits locally to tailor a tip in the drawer.</p>
+      </details>
+      <details>
+        <summary>What if I stop using Typelight?</summary>
+        <p>Your desktop files stay in the folder you chose. You can open them in any plain text editor. Automatic version history is stored locally, so keep a separate backup in case you lose your device.</p>
+      </details>
+      <details>
+        <summary>Can I write offline or in silence?</summary>
+        <p>The desktop app works offline after installation. In the demo and desktop app, use Sound to mute the keys or change the volume in settings.</p>
+      </details>
+      <details>
+        <summary>Do I need a physical keyboard?</summary>
+        <p>You can try the demo on a touchscreen. For longer sessions, we recommend a computer and a keyboard.</p>
+      </details>
+      <details id="licence">
+        <summary>When can I buy Typelight? Is it a subscription?</summary>
+        <p>The desktop beta is in development for macOS, Windows and Linux. The planned beta price is €19, paid once. We’ll publish system requirements, licence terms, upgrade and refund details before sales open.</p>
+      </details>
+    </section>
+
+    <section class="last" data-lamp=".5">
+      <p class="label">Typelight Desktop</p>
+      <blockquote class="page" hidden></blockquote>
+      <h2>Give your writing <em>a place to call home.</em></h2>
+      <p>Your own desk. Every draft. No subscription.</p>
+      <a class="button primary" href="#desktop"><span>Explore the desktop beta</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      <p class="fine">In development for macOS, Windows and Linux</p>
+      <a class="button text-link" href="../index.html#demo" data-demo><span>Try the free demo</span></a>
+    </section>
+  </main>
+
+  <footer>
+    <div id="about">
+      <a class="brand" href="#top">Typelight</a>
+      <p>A digital typewriter by Vaclav Svejcar. Made for the first draft of a story, a poem or a page in your journal.</p>
+    </div>
+    <nav aria-label="More about Typelight">
+      <a href="#privacy">Privacy</a>
+      <a href="#licence">Pricing &amp; licence</a>
+      <a href="#top">Back to top ↑</a>
+    </nav>
+    <details id="credits">
+      <summary>Credits</summary>
+      <p>Sounds by Joseph Sardin (BigSoundBank) and knufds (Freesound), CC0. Desk by Poly Haven, CC0. Courier Prime by Alan Dague-Greene, SIL Open Font License.</p>
+    </details>
+  </footer>
+  <dialog class="glass" aria-labelledby="draft-title">
+    <h2 id="draft-title">You already have a draft.</h2>
+    <p data-message></p>
+    <textarea readonly aria-label="Your new writing"></textarea>
+    <div class="actions">
+      <button class="button confirm" data-append>Append to draft</button>
+      <button class="button ui-button" data-cancel>Keep editing here</button>
+    </div>
+  </dialog>
+</body>
+</html>

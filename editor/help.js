@@ -115,7 +115,7 @@
       ['drawer', 'In the drawer', 'Your other texts. New text puts this one away; open the Drawer and click a text to take it out again.'],
       ['floor', 'On the floor', 'Texts you throw away from the drawer. The last five stay for 30 days; click one to smooth it out again.'],
     ];
-    const kept = demo ? 'This is the demo: nothing you write here is saved.' : desktop
+    const kept = demo ? 'This is the demo. Your draft is saved as you write, in this browser only; the sample texts start afresh on every visit. Export text… downloads a copy.' : desktop
       ? 'Every text is a file in your texts folder, saved as you write. Opening a file edits it where it lies; Save a copy… writes a separate file.'
       : 'Your texts are saved as you write, in this browser only. Opening a file brings in a copy. Export text… downloads one text; Back up in the drawer downloads them all.';
     return `

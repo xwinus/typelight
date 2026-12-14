@@ -38,7 +38,7 @@ Mouse and keyboard selection, copying, cutting, and replacement are implemented,
 with regression checks for native selection, composition, and undo restoration.
 Remaining gaps include preparing signed, notarized public distribution with a
 commercial purchase flow.
-The existing `#demo` intentionally disables saving. Browser and real-device
+The public demo saves one personal draft in browser storage. Browser and real-device
 checks listed in TODO remain necessary for the surfaces supported at launch.
 
 ## Stage 1 Complete the writing workflow
@@ -146,19 +146,23 @@ restart it, recover a version, and install an update without losing documents.
 The demo should represent the paid writing experience accurately while limiting
 the size of the personal workspace.
 
-- [ ] Provide one personal draft with the real editing, lighting, and sound.
-- [ ] Keep sample documents separate from the visitor's draft and label them
+- [x] Provide one personal draft with the real editing, lighting, and sound.
+- [x] Keep sample documents separate from the visitor's draft and label them
   clearly. Do not allow sample resets to discard personal text.
-- [ ] Preserve the personal draft across reloads when storage is available;
+- [x] Preserve the personal draft across reloads when storage is available;
   show a clear warning and export option when persistence fails.
-- [ ] Keep copying and downloading personal text available without payment.
-- [ ] Explain that the draft is stored in this browser and does not sync.
-- [ ] Demonstrate the drawer and page overview with sample documents.
-- [ ] Avoid short timers, recurring purchase interruptions, and export locks.
+- [x] Keep copying and downloading personal text available without payment.
+- [x] Explain that the draft is stored in this browser and does not sync.
+- [x] Demonstrate the drawer and page overview with sample documents.
+- [x] Avoid short timers, recurring purchase interruptions, and export locks.
 - [ ] Publish a concise English presentation with a short recording, launch
   demo action, supported platform, desktop benefits, and clear price.
 - [ ] Test the demo in current Chrome, Firefox, and Safari. Ensure the landing
   page and basic demo are usable on mobile; desktop writing remains the focus.
+
+Run `npm run build:public` to create the demo and website in `build/public/`.
+Chromium checks cover the demo, recording, desktop prompts and mobile
+layouts. Cross-browser and device checks, checkout and hosting remain open.
 
 Acceptance: a visitor can understand the offer, try the real experience,
 retain or export their own draft, and identify what the desktop purchase adds.
@@ -204,7 +208,7 @@ storage and import tests rather than testing only valid inputs.
 
 Manually verify editing, undo and redo, persistence, import and export, keyboard
 navigation, offline use, recovery, and relevant visual behavior. Use a separate
-browser profile for storage testing because the current `#demo` does not save.
+browser profile for storage testing because the demo saves one personal draft.
 Keep release checks separate from commercial validation results.
 
 ## Deferred beyond MVP

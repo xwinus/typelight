@@ -2,21 +2,6 @@
 
 /* A quiet desktop tool palette. The writing surface is shared with the web app. */
 .electron { color-scheme: dark; }
-/* A brass maker's mark in the wood, beneath the paper and the desk lighting. */
-.electron .desk-mark {
-  position: absolute; z-index: 0;
-  top: clamp(60px, 9vh, 90px); left: calc(50% - 22px);
-  width: 44px; height: 41px; pointer-events: none;
-  filter: drop-shadow(0 -1px 1px #0b0605cc) drop-shadow(0 1px 0 #edc28b99);
-}
-.electron .desk-mark::before {
-  content: ''; display: block; width: 100%; height: 100%;
-  background: linear-gradient(155deg, #f0d5a8, #c49a61 58%, #e0bd86);
-  mask: url('../../logo-mark.svg') center / contain no-repeat;
-}
-@media (max-height: 640px) {
-  .electron .desk-mark { display: none; }
-}
 .electron .window-drag {
   --z: var(--ui-zoom, 1);
   /* Keep Help and Settings outside native drag rectangles; DOM stacking alone does not protect clicks. */

@@ -16,7 +16,7 @@ function editor(options = {}) {
   let sequence = 0;
   const context = vm.createContext({ TypelightImport: importer, TypelightDocuments: sessions,
     S: { text: 'Current writing', at: 123, title: 'Current title', documentId: 'active' },
-    sheets: [{ id: 'existing', text: 'Existing drawer text', at: 122 }], bin: [], desktop: null,
+    sheets: [{ id: 'existing', text: 'Existing drawer text', at: 122 }], bin: [], desktop: null, DEMO: false,
     TEXT_KEY: 'typelight.text', TITLE_KEY: 'typelight.title', AT_KEY: 'typelight.edited', PILE_KEY: 'typelight.drawer',
     DOCUMENT_KEY: 'typelight.document', capturePosition: () => ({ anchor: 3, caret: 3, view: 0 }),
     open: true, uid: () => 'new-' + ++sequence, tell() {}, say() {}, letGo() {},
@@ -270,4 +270,13 @@ test('opening a differently named empty file parks the current named blank inste
   assert.equal(context.sheets[0].id, 'blank-a');
   await context.openFiles([file('', 'Blank B.txt')]);
   assert.equal(context.sheets.length, 1);
+});
+
+test('the public demo opens no files and leaves the draft and the samples as they are', async () => {
+  const said = [];
+  const context = editor({ DEMO: true, demoOffer: reason => said.push(reason) });
+  await context.openFiles([file('An imported text', 'story.txt', 'text/plain')]);
+  assert.equal(context.S.text, 'Current writing');
+  assert.deepEqual(context.sheets.map(x => x.id), ['existing']);
+  assert.deepEqual(said, ['open']);
 });

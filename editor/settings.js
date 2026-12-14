@@ -51,7 +51,9 @@
           aria-describedby="writingVolumeHelp"><output id="writingVolumeValue" for="writingVolume">100%</output>`,
       { note: 'Muting keeps your chosen volume.', noteId: 'writingVolumeHelp' }));
     const texts = card('settingsTextsTitle', 'Your texts', demo
-      ? row('Demo', '', { note: 'Nothing is saved here, these settings included.' })
+      ? row('Demo', '', { note: 'One personal draft is saved in this browser. Sample texts start afresh on every visit.' }) +
+        row('Version history', '<button type="button" id="demoHistory" aria-haspopup="dialog">About desktop…</button>',
+          { note: 'Restore earlier versions in Typelight Desktop.' })
       : desktop
         ? row('Texts folder', `<button type="button" id="settingsRevealFolder">${reveal}</button>
             <button type="button" id="settingsChooseFolder">Change…</button>`,

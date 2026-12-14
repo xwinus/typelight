@@ -133,7 +133,8 @@ offer it can install it as an app.
   take, the carriage return is timed to the head's travel, and a bell rings
   eight columns before the right margin. Settings has a volume slider for all
   sounds and a sound checkbox; the Sound tool also mutes or unmutes them.
-  Muting retains the chosen volume. Both settings are remembered outside demo mode.
+  Muting retains the chosen volume. The demo and website share their own
+  mute preference and start silent. The regular editor keeps its own settings.
 - The desk has a drawer for the texts you are not working on. "New text" puts
   the one in the machine away, however many pages it is, and gives you a
   blank sheet; "Drawer" shows the pile, lit by a small lamp under the edge of
@@ -204,8 +205,86 @@ offer it can install it as an app.
   new text, and with the drawer out B to back up. With the drawer out, "Back
   up" takes the place of "Save .txt", and the blank sheet on top of the pile
   that of "New text".
-- Opening the app with `#demo` at the end of the address fills the drawer
-  with sample texts to try it on; nothing is read or saved in that mode.
+- Opening the app with `#demo` at the end of the address is the public demo:
+  the drawer holds sample texts, marked "Sample", to try it on, and the visitor
+  has one text of their own, "Your draft", kept in this browser as they write,
+  wherever it lies (`editor/demo.js`). The samples start afresh on every visit,
+  so reloading never takes the draft with it; the draft is kept apart from the
+  full web app's texts. New text brings the draft back to the machine, and the
+  demo opens no files. Export text… and copying stay available. Asking for
+  another draft, opening a file or choosing About desktop in version history
+  shows a short explanation. The offer opens in a new tab to preserve the draft.
+  The drawer hint changes on the third demo visit. A local count and timestamp
+  group reloads within 30 minutes. Counting stops at three.
+
+## Website
+
+Serve the repository with `python3 -m http.server 8000` and open
+`http://localhost:8000/site/`. For a public release, run `npm run build:public`
+and serve only the contents of `build/public/` as a static site. The root
+opens the sales page at `site/`. The shared editor ships as `demo.html` in
+demo mode even without a URL fragment. Only an embedded showcase uses
+temporary preview storage. This build omits the full web app entry point,
+install manifest and offline worker. The original editor stays available
+in the development checkout.
+
+After editing local scripts or styles in `site/`, run
+`node tools/version-site.cjs` to refresh their content hashes in `site/index.html`.
+Deploy the updated HTML and assets together. The website uses the editor’s glass, desk textures and live
+`index.html#showcase` frame. The sheet fades in after the first editor paint,
+with the lamp already lit. A static sheet appears if JavaScript is disabled
+or the editor has not responded after five seconds. The embedded editor uses the regular paper
+size, margins, type, carriage and lamp. The brass monogram above the sheet
+shares the desktop app’s artwork and finish. The outer WebGL pass lights only the
+surrounding desk. Scrolling moves the camera towards the rail, then reveals
+a separate read-only editor in “One line at a time”. Scrolling forward or back
+drives one carriage return and paper feed without touching the visitor’s
+draft. “Hear it in action” uses the browser’s native audio player. Both
+layouts follow the playback time of one MP3 mixed from the original keys,
+bell and carriage. Run `node tools/build-site-audio.cjs` with FFmpeg installed
+to rebuild the MP3 after changing the score or samples. Scrolling alone is silent.
+Reduced motion keeps the static illustration and lets visitors listen
+without animation. Both lighting passes have a CSS fallback.
+
+The navigation sits directly on the desk until the visitor scrolls or opens
+the mobile menu. Two layers of blur fade into the page below the links.
+Reduced transparency gives the backdrop and dialogs a solid fill.
+The demo button echoes the illuminated carriage. The pricing comparison is
+one folded sheet with a stacked layout on narrow screens.
+
+Click the page or start typing to replace the introductory text. Only the
+empty, active preview offers “Give me a first line” for a local story opening.
+Leaving a blank preview brings the introduction back. Back or Escape keeps
+the sheet in memory and shows a short excerpt at the bottom of the site.
+The controls dim while typing and return on a pause, pointer motion or
+keyboard navigation. Reduced motion keeps them visible.
+“Continue writing online” transfers the visitor’s words to the separate
+browser demo draft. If the demo already contains writing, the visitor can
+append or cancel. Until the transfer succeeds, the site asks the browser to
+warn before leaving unsaved writing. A browser may suppress that warning.
+If storage fails the site keeps the sheet open and offers the text for copying.
+Returning visitors can resume their draft without showing its text on the
+landing page. The three editor previews use staged sample writing from the
+demo. Their full-size links open separately to preserve the current sheet.
+
+Desktop pricing is a preview until sales open. With an empty `data-recipient`
+in `site/index.html`, “Email the link” prepares a message with the current
+desktop link for the visitor to send to themselves. Set a monitored address
+to offer a beta notification request instead. Both use the visitor’s mail
+app. The site has no mailing list service.
+
+For local checks, listen for `typelight:milestone` on `window` before
+`site.js` runs. Each name is emitted once per page in `event.detail`.
+The names are `visit`, `first-input`, `starter`, `open-demo`, `resume-demo`,
+`desktop` (the desktop anchor), `email-link` and `request-notice`. The latter
+two indicate a click only. No draft text, addresses or identifiers are
+included. The site sends no analytics to a server.
+
+Run `npm test` for unit tests. With the local server running, use
+`node_modules/.bin/electron tests/site-runtime.cjs` to check the frame, sound
+preview, drawer, demo transfer and responsive layouts in an isolated session.
+Append `--no-site-gl` to exercise the CSS fallback or `--public` to test
+the generated public build after running `npm run build:public`.
 
 ## Sounds
 
