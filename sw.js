@@ -5,15 +5,15 @@
 // new version in its address), so it comes from here first.
 //
 // Change CACHE when the list below changes: the old cache is then thrown away.
-const CACHE = 'typelight-24';
+const CACHE = 'typelight-26';
 const SHELL = [
   './',
   'editor/import.js',
   'editor/document-session.js',
   'editor/demo.js?v=21',
   'editor/demo.css?v=21',
-  'editor/showcase.js?v=24',
-  'editor/showcase.css?v=20',
+  'editor/showcase.js?v=26',
+  'editor/showcase.css?v=26',
   'editor/writing-options.js',
   'editor/writing-options.css',
   'editor/find.js',

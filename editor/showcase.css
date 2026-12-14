@@ -6,7 +6,7 @@
 
 /* Leave space above the brass mark for the site's navigation. */
 .showcase .desk-mark { top: clamp(98px, 16vh, 185px); }
-.showcase.line-preview .desk-mark { top: 6vh; }
+.showcase.line-preview .desk-mark { top: 11vh; }
 
 @media (max-width: 520px) {
   .showcase .desk-mark { top: clamp(94px, calc(50vh - 253px), 145px); }
@@ -16,8 +16,38 @@
 }
 
 /* Light the whole introduction until the visitor starts their own draft. */
-.showcase .light-gl, .showcase .light { transition: opacity .55s; }
+.showcase:not(.tool-preview) :is(.light-gl, .light) { transition: opacity .55s; }
 .showcase.cover .light-gl, .showcase.cover .light { opacity: .73; }
 @media (prefers-reduced-motion: reduce) {
   .showcase .light-gl, .showcase .light { transition: none; }
+}
+
+/* Only the example manuscript can show Find. Its controls are driven by
+   the website, so they never take focus or open the mobile keyboard. */
+@media (min-width: 900px) {
+  .showcase.tool-preview .desk-mark { display: block; top: 3.5vh; }
+}
+.tool-preview.finding .hud { display: flex; padding: 0; opacity: 1; }
+.tool-preview.finding .hud > :not(.find) { display: none; }
+.tool-preview.finding .hud .find { bottom: 4vh; }
+.tool-preview #find:has(#replaceStatus:not(:empty)) :is(#findN, #replaceScope) { display: none; }
+.tool-preview #replaceStatus { color: var(--ui-lamp); }
+.tool-preview:has(#replaceStatus:not(:empty)) .c.hit.now {
+  background: #aec794; box-shadow: inset 0 -2px #536f3c;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tool-preview:has(#replaceStatus:not(:empty)) .c.hit.now { animation: mark-change .7s ease-out; }
+}
+@keyframes mark-change { from { background: #fff3a8; } }
+.tool-preview .desk { transition: scale .52s cubic-bezier(.2,.7,.2,1); }
+.tool-preview.pages-open .desk { scale: .58; }
+.tool-preview .mini { animation: settle .54s cubic-bezier(.2,.7,.2,1) both; }
+.tool-preview .mini:nth-child(2) { animation-delay: .05s; }
+.tool-preview .mini:nth-child(n+3) { animation-delay: .1s; }
+@keyframes settle { from { translate: 0 12%; opacity: 0; } }
+.tool-preview #head { transition: transform var(--move) var(--ease), opacity .65s ease-in-out; }
+.tool-preview.reading-mode #head { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .tool-preview .mini { animation: none; }
+  .tool-preview .desk, .tool-preview #head { transition: none; }
 }

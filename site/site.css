@@ -69,9 +69,20 @@ details { border-bottom: 1px solid var(--ui-rim); }
 summary { display: flex; justify-content: space-between; gap: 14px; padding: 22px 0; font: 400 clamp(16px, 1.4vw, 19px)/1.45 var(--type); cursor: pointer; list-style: none; }
 summary:hover, details[open] summary { color: var(--ui-lamp); }
 summary::-webkit-details-marker { display: none; }
-summary::after { content: "+"; color: var(--ui-lamp); font: 24px var(--type); }
-details[open] summary::after { content: "−"; }
-details p { color: var(--ui-ink-2); padding: 0 20px 26px 0; }
+.questions summary { position: relative; padding-right: 36px; transition: color .22s; }
+.questions summary::before, .questions summary::after {
+  content: ""; position: absolute; right: 3px; top: 50%; width: 15px; height: 1.5px;
+  background: var(--ui-lamp); forced-color-adjust: none; border-radius: 2px; transition: transform .28s var(--ease), opacity .2s;
+}
+@media (forced-colors: active) { .questions summary::before, .questions summary::after { background: ButtonText; } }
+.questions summary::after { transform: rotate(90deg); }
+.questions details[open]:not(:has(p[inert])) summary::after { transform: rotate(0); opacity: 0; }
+.questions details[open]:not(:has(p[inert])) summary::before { box-shadow: 0 0 9px var(--ui-lamp-glow); }
+.questions details p { max-width: 66ch; overflow: clip; color: color-mix(in srgb, var(--ui-ink) 88%, transparent); }
+.questions details p::after { content: ""; display: block; height: 26px; }
+.questions summary:focus-visible { outline-offset: 3px; border-radius: 4px; }
+.questions strong { color: var(--ui-ink); font-weight: 500; }
+.questions a { color: var(--ui-lamp); text-decoration: underline; text-underline-offset: 4px; }
 .last { padding-block: clamp(100px, 15vw, 240px); }
 footer {
   display: flex; align-items: center; justify-content: space-between; gap: 24px;
@@ -82,8 +93,8 @@ footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 2
 footer nav a { padding-block: 12px; }
 footer details { border: none; max-width: 32ch; }
 footer summary { font: inherit; gap: 8px; padding: 12px 0; }
-footer summary::after { font-size: 16px; }
-footer details p { padding: 0; font-size: inherit; }
+footer summary::after { content: "+"; color: var(--ui-lamp); font: 16px var(--type); }
+footer details[open] summary::after { content: "−"; }
 footer .brand { color: var(--ui-ink); }
 @media (max-width: 900px) {
   .pricing { padding-block: 74px; }

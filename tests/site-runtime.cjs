@@ -1,5 +1,6 @@
 // Serve the repository on localhost:8000, then run with Electron.
 const assert = require('node:assert/strict');
+const checkScroll = require('./site-scroll.cjs');
 const { app, BrowserWindow } = require('electron');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -50,6 +51,18 @@ async function check() {
   await until(stillOpacity + ' === "1"');
   assert.ok(await run(el('.nudge') + '.hidden'), 'A blocked editor offers no typing controls');
   assert.ok(await run('!document.querySelector(".product.printing")'), 'A blocked illustration keeps its poster');
+  await run('document.querySelector(".workbench").scrollIntoView({ behavior: "instant" })');
+  await until('!!document.querySelector(".screens iframe")');
+  for (const view of ['find', 'pages', 'reading']) {
+    await click('[data-view=' + view + ']');
+    assert.equal(await run(el('.views [aria-pressed=true]') + '.dataset.view'), view);
+    const image = await run(el('.screens img:not([hidden])') + '.src');
+    assert.equal(image, url + 'assets/img/' + view + '.jpg');
+    assert.equal(await run(el('.poster') + '.href'), image);
+    assert.ok(await run('!' + el('.poster') + '.hidden'));
+    assert.ok(await run(el('.workbench figcaption') + '.textContent.length > 10'));
+  }
+  assert.ok(await run(el('[data-edit]') + '.hidden'), 'A blocked editor keeps the screenshot gallery');
   requests.onBeforeRequest(null);
   await window.loadURL(url);
   await until('document.querySelector(".live") !== null');
@@ -68,6 +81,18 @@ async function check() {
     }
   }
   assert.equal(await run(stillOpacity), '0');
+  const headerPositions = () => run(`[...document.querySelectorAll('.top a, .desk-tools button')].map(item => {
+    const r = item.getBoundingClientRect();
+    return [r.left, r.top, r.width, r.height];
+  })`);
+  const initialHeader = await headerPositions();
+  assert.ok(initialHeader.every(([, , width, height]) => width > 0 && height >= 44));
+  await run('scrollTo({ top: 50, behavior: "instant" })');
+  await until('!!document.querySelector(".top.scrolled")');
+  assert.deepEqual(await headerPositions(), initialHeader, 'Scrolling keeps every header link in place');
+  await run('scrollTo({ top: 0, behavior: "instant" })');
+  await until('!document.querySelector(".top.scrolled")');
+  assert.deepEqual(await headerPositions(), initialHeader);
   if (fallback) {
     assert.equal(await run(frame + '.documentElement.classList.contains("has-gl")'), false);
     assert.ok(await run(el('.wood') + '.hidden'));
@@ -87,14 +112,6 @@ async function check() {
   await click('[data-files]');
   assert.equal(await run(el('[data-files] span') + '.textContent'), 'Show as files');
   assert.ok(await run(el('[data-files] svg') + ' !== null'));
-  for (const view of ['find', 'reading', 'pages']) {
-    await click('[data-view=' + view + ']');
-    assert.equal(await run(el('.views [aria-pressed=true]') + '.dataset.view'), view);
-    const image = await run(el('.screens img:not([hidden])') + '.src');
-    assert.equal(image, url + 'assets/img/' + view + '.jpg');
-    assert.equal(await run(el('.screens') + '.href'), image);
-    assert.ok(await run(el('.workbench figcaption') + '.textContent.length > 10'));
-  }
   const mail = new URL(await run(el('[data-launch]') + '.href'));
   assert.equal(mail.protocol, 'mailto:');
   if (!mail.pathname) assert.ok(mail.searchParams.get('body').endsWith(url + '#desktop'));
@@ -161,33 +178,7 @@ async function check() {
     return target && !header.contains(target);
   })()`), 'The fade leaves the content below the menu clickable');
   if (await run('!matchMedia("(prefers-reduced-motion: reduce)").matches')) {
-    await until('!!document.querySelector(".product.printing")');
-    const preview = el('.product iframe') + '.contentDocument';
-    const text = preview + '.getElementById("ta").value';
-    const scroll = position => run('scrollTo({top: innerHeight * ' + position + ', behavior: "instant"})');
-    const motion = () => run(`(() => {
-      const doc = ${preview};
-      const head = doc.getElementById('head').getBoundingClientRect();
-      const sheet = doc.querySelector('.sheet').getBoundingClientRect();
-      return { x: head.left, y: head.top, paper: sheet.top };
-    })()`);
-    await scroll(.8);
-    await until(text + '.length < 225');
-    const early = await motion();
-    await scroll(1.01);
-    await until(text + '.endsWith("house b") || ' + text + '.endsWith("house by")');
-    const margin = await motion();
-    await scroll(1.2);
-    await until(text + '.endsWith("the river.")');
-    assert.ok(await run(el('#experience') + '.getBoundingClientRect().top < -innerHeight * .18'),
-      'The illustration scrolls with the page without holding the section in place');
-    const returned = await motion();
-    assert.ok(early.x < margin.x && returned.x < early.x, 'The lamp advances and returns to the left');
-    assert.ok(returned.y === early.y && returned.paper < early.paper, 'The paper rises under a fixed rail');
-    await scroll(.8);
-    await until(text + '.length < 225');
-    assert.equal((await motion()).paper, early.paper, 'Reverse scrolling restores the previous line');
-    assert.equal(await run(sheet + '.value'), 'První věta.', 'Scroll playback never replaces the visitor’s draft');
+    await checkScroll({ run, until, el, sheet });
   }
   assert.ok(await run('!!document.querySelector("#experience [data-listen]") && !document.querySelector("#rhythm")'));
   const label = el('[data-listen] span') + '.textContent';
@@ -213,6 +204,45 @@ async function check() {
   }
   assert.equal(await run(el('[data-audio-error]') + '.textContent'), '');
   assert.equal(await run(sheet + '.value'), 'První věta.', 'Playback leaves the introductory draft untouched');
+  const tools = el('.screens iframe') + '.contentDocument';
+  const example = tools + '.getElementById("ta").value';
+  const showTools = () => run('document.querySelector(".views").scrollIntoView({ behavior: "instant" })');
+  await showTools();
+  await until('!!document.querySelector(".screens.ready")');
+  assert.ok(await run(el('.screens iframe') + '.inert && ' + tools + '.getElementById("room").inert'));
+  await until(example + '.endsWith("the river.")');
+  await until(example + '.endsWith("the key.")');
+  await click('[data-edit]');
+  assert.ok(await run(example + '.endsWith("the river.")'));
+  await click('[data-edit]');
+  assert.ok(await run(example + '.endsWith("the key.")'));
+  await click('[data-view=find]');
+  const marked = '[...' + tools + '.querySelectorAll(".hit.now")].map(c => c.textContent).join("")';
+  assert.equal(await run(marked), 'Vienna');
+  await until(example + '.endsWith("Prague.")');
+  assert.equal(await run(marked), 'Prague');
+  assert.equal(await run(tools + '.getElementById("find").hidden'), false);
+  assert.match(await run(tools + '.getElementById("replaceStatus").textContent'), /Vienna.*Prague/);
+  await click('[data-edit]');
+  assert.ok(await run(example + '.endsWith("Vienna.")'));
+  assert.equal(await run(marked), 'Vienna');
+  assert.equal(await run(tools + '.getElementById("replaceStatus").textContent'), '');
+  await click('[data-view=pages]');
+  assert.ok(await run(tools + '.querySelectorAll(".mini").length > 1'));
+  await click('[data-edit]');
+  assert.equal(await run(tools + '.documentElement.classList.contains("pages-open")'), false);
+  await click('[data-view=reading]');
+  assert.ok(await run(tools + '.documentElement.classList.contains("reading-mode")'));
+  const lamp = 'getComputedStyle(' + tools + '.querySelector("' + (fallback ? '.light' : '.light-gl') + '"))';
+  const fading = lamp + '.visibility === "visible" && ' + lamp + '.opacity > 0 && ' + lamp + '.opacity < 1';
+  await until(fading);
+  await until(lamp + '.visibility === "hidden"');
+  await click('[data-view=undo]');
+  await until(fading);
+  await until(lamp + '.opacity === "1"');
+  assert.equal(await run(tools + '.documentElement.classList.contains("reading-mode")'), false);
+  assert.equal(await run(sheet + '.value'), 'První věta.', 'Editing examples never change the visitor’s draft');
+  assert.ok(await run('document.activeElement !== ' + el('.screens iframe')), 'The illustration never steals focus');
   await run('scrollTo({ top: 0, behavior: "instant" })');
   await until('!' + el('.hero') + '.inert');
   await click('.nudge');
@@ -307,6 +337,13 @@ async function check() {
     getComputedStyle(path).animationName === 'none')`));
   assert.match(await run(el('.explore') + '.getAttribute("aria-label")'), /scroll down/i);
   assert.equal(await run(sheet + '.value'), await run(el('[data-headline]') + '.textContent'));
+  await showTools();
+  await until('!!document.querySelector(".screens.ready")');
+  await click('[data-view=find]');
+  await wait(2600);
+  assert.ok(await run(example + '.endsWith("Vienna.")'), 'Reduced motion leaves replacement to the visitor');
+  await click('[data-edit]');
+  assert.ok(await run(example + '.endsWith("Prague.")'));
   await run('scrollTo({ top: 350, behavior: "instant" })');
   await wait(100);
   assert.equal(await run(el('.sequence') + '.style.getPropertyValue("--reveal")'), '0');
@@ -396,6 +433,16 @@ async function check() {
   await until(label + ' === "Hear it in action"');
   assert.ok(await run(el('.product iframe') + '.contentDocument.getElementById("ta").value.endsWith("the river.")'),
     'Short screens bring the carriage into view and finish the compact version');
+  await showTools();
+  await until('!!document.querySelector(".screens.ready")');
+  await click('[data-view=pages]');
+  await until(tools + '.querySelector(".mini:last-child").getBoundingClientRect().bottom <= ' +
+    tools + '.documentElement.clientHeight');
+  await click('[data-edit]');
+  await until('Math.abs(' + el('.screens iframe') + '.getBoundingClientRect().width - ' +
+    el('.screens') + '.clientWidth) < 1');
+  await click('[data-view=undo]');
+  assert.equal(await run(el('[data-edit] span') + '.textContent'), 'Undo');
   await click('footer a[href="#privacy"]');
   await until(el('#privacy') + '.open');
   await click('footer a[href="#licence"]');

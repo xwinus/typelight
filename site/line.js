@@ -43,6 +43,7 @@
     return;
   }
 
+  window.typelightOpening = planFor(false).story.replaceAll('\n', ' ');
   window.typelightLine = (product, wake) => {
     const frame = document.createElement('iframe');
     frame.name = 'typelight-line';
@@ -62,7 +63,7 @@
       wake();
     });
 
-    return (still, ease) => {
+    return (still, ease, sentence = '') => {
       if (still) {
         if (frame.isConnected) frame.remove();
         product.classList.remove('printing');
@@ -85,7 +86,7 @@
         if (progress < 1 || scrollY < heldAt || target === 1) heldAt = undefined;
       }
       const following = heldAt === undefined;
-      if (following && previous && target === progress && lastWidth === innerWidth) return false;
+      if (following && previous?.sentence === sentence && target === progress && lastWidth === innerWidth) return false;
       if (!previous || lastWidth !== innerWidth) {
         lastWidth = innerWidth;
         frame.style.transform = 'scale(' + product.clientWidth / frame.offsetWidth + ')';
@@ -95,15 +96,20 @@
         progress += (target - progress) * (1 - (1 - ease) ** 2);
         if (Math.abs(target - progress) < .0005) progress = target;
       }
-      const next = lineAt(progress, innerWidth <= 540);
+      // The camera may overtake the eased carriage on a fast scroll.
+      const next = lineAt(sentence ? 1 : progress, innerWidth <= 540);
+      next.text += sentence;
       if (previous?.text !== next.text || previous.returning !== next.returning) {
         frame.contentWindow.previewLine(next.text, next.returning);
         if (!previous) {
           requestAnimationFrame(() => requestAnimationFrame(() => {
-            if (ready) product.classList.add('printing');
+            if (ready) {
+              product.classList.add('printing');
+              wake();
+            }
           }));
         }
-        previous = next;
+        previous = { ...next, sentence };
       }
       return following && progress !== target;
     };

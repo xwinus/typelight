@@ -22,21 +22,22 @@
   <link rel="preload" href="assets/fonts/courier-prime-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../editor/theme.css">
   <link rel="stylesheet" href="fonts.css?v=e37048b6098b">
-  <link rel="stylesheet" href="site.css?v=f556ea77291b">
+  <link rel="stylesheet" href="site.css?v=cd943f714451">
   <link rel="stylesheet" href="controls.css?v=988d789a2123">
   <link rel="stylesheet" href="pricing.css?v=063363aef5c0">
-  <link rel="stylesheet" href="navigation.css?v=a9f05cb6276b">
-  <link rel="stylesheet" href="hero.css?v=3cae66cab6e0">
+  <link rel="stylesheet" href="navigation.css?v=46679b924021">
+  <link rel="stylesheet" href="hero.css?v=b51e65bfc594">
   <link rel="stylesheet" href="scenes.css?v=69ad4c979d29">
-  <link rel="stylesheet" href="workbench.css?v=e340c217c647">
+  <link rel="stylesheet" href="workbench.css?v=c49d74c7c826">
   <script defer src="../editor/demo.js?v=21"></script>
-  <script defer src="../editor/showcase.js?v=24"></script>
+  <script defer src="../editor/showcase.js?v=26"></script>
   <script defer src="site.js?v=c24b25bd6cd2"></script>
-  <script defer src="product.js?v=c3bc71f8d78a"></script>
+  <script defer src="product.js?v=4d2f8d338171"></script>
   <script defer src="material.js?v=90b0da2b0501"></script>
   <script defer src="playback.js?v=98ae99ec5fe9"></script>
-  <script defer src="line.js?v=a27231db28c2"></script>
-  <script defer src="light.js?v=43d9b52c346a"></script>
+  <script defer src="line.js?v=83fac136186c"></script>
+  <script defer src="workbench.js?v=d53614fce9e0"></script>
+  <script defer src="light.js?v=04fd11445557"></script>
   <script defer src="stories.js?v=89ac9bacc707"></script>
 </head>
 <body id="top">
@@ -131,22 +132,35 @@ Hear the keys. Follow the light. Write without distractions.</h1>
     </div>
 
     <section class="workbench" aria-labelledby="tools-title" data-lamp=".52">
-      <p class="label">The editor</p>
-      <h2 id="tools-title">A typewriter <em>with undo.</em></h2>
-      <p class="lead">Rewrite a sentence, check your word count or step back and see the whole story. The tools fade away as you type.</p>
-      <div class="views" role="group" aria-label="Preview the editor">
-        <button type="button" aria-pressed="true" data-view="pages">Page overview</button>
-        <button type="button" aria-pressed="false" data-view="find">Find &amp; replace</button>
-        <button type="button" aria-pressed="false" data-view="reading">Reading mode</button>
+      <div class="tools-intro">
+        <p class="label">The editor</p>
+        <h2 id="tools-title">A typewriter <em>with undo.</em></h2>
+        <p class="lead">Change a word. Rewrite a paragraph. Take it all back.<br>
+          The freedom of a modern editor with the feel of a mechanical typewriter.</p>
+        <div class="views" role="group" aria-label="Try the editing tools">
+          <button type="button" aria-pressed="true" data-view="undo">Writing</button>
+          <button type="button" aria-pressed="false" data-view="find">Find &amp; replace</button>
+          <button type="button" aria-pressed="false" data-view="pages">Page overview</button>
+          <button type="button" aria-pressed="false" data-view="reading">Reading mode</button>
+        </div>
       </div>
       <figure>
-        <a class="screens" data-depth href="assets/img/pages.jpg" target="_blank" rel="noopener" aria-label="Open full-size editor preview in a new tab">
-          <img src="assets/img/pages.jpg" alt="Pages of a single draft laid out together on the desk." loading="lazy">
-          <img src="assets/img/find.jpg" alt="A word highlighted in the draft with the find and replace panel open." loading="lazy" hidden>
-          <img src="assets/img/reading.jpg" alt="A draft under even light in reading mode." loading="lazy" hidden>
-          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>
-        </a>
-        <figcaption aria-live="polite">See your draft at a glance and jump to a page.</figcaption>
+        <div class="screens">
+          <a class="poster" href="assets/img/app-writing.webp" target="_blank" rel="noopener" aria-label="Open full-size editor preview in a new tab">
+            <img src="assets/img/app-writing.webp" alt="The night train in the writing light." loading="lazy">
+            <img src="assets/img/find.jpg" alt="A word highlighted in the draft with the find and replace panel open." loading="lazy" hidden>
+            <img src="assets/img/pages.jpg" alt="Pages of a single draft laid out together on the desk." loading="lazy" hidden>
+            <img src="assets/img/reading.jpg" alt="A draft under even light in reading mode." loading="lazy" hidden>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>
+          </a>
+        </div>
+        <figcaption>
+          <span role="status">Undo a change or bring it back.</span>
+          <button type="button" class="button text-link" data-edit hidden>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11h11a6 6 0 0 1 0 12" transform="translate(0 -3)"/><path d="m9 2-6 6 6 6"/></svg>
+            <span>Undo</span>
+          </button>
+        </figcaption>
       </figure>
     </section>
 
@@ -218,44 +232,40 @@ Hear the keys. Follow the light. Write without distractions.</h1>
       <p class="label">FAQ</p>
       <h2>Before you <em>begin.</em></h2>
       <details>
-        <summary>Will I keep what I type here?</summary>
-        <p>The opening sheet is temporary. Choose “Continue writing online” to save your words in the free demo. It keeps one personal draft in this browser on this device. Download a copy before clearing your browser data or leaving a private window.</p>
+        <summary>Why choose Desktop over the free demo?</summary>
+        <p>The free demo saves one draft in your browser, with no time limit. With <a href="#desktop">Typelight Desktop</a>, you’ll be able to start a second story without losing the first, work offline and restore an earlier version as a separate copy.</p>
       </details>
       <details>
-        <summary>Can I write a whole novel in Typelight?</summary>
-        <p>A draft can span many pages. Use the page overview to move through a long text, or keep chapters in separate files on desktop. Typelight is built for drafting in plain text. For layout and publishing, take your words into a tool like Word or Scrivener.</p>
-      </details>
-      <details>
-        <summary>Can I edit, undo and search?</summary>
-        <p>Yes. Select, copy and paste text, undo or redo edits, and find and replace words. There’s no built-in spell checker.</p>
-      </details>
-      <details>
-        <summary>How do I move my draft to desktop or another editor?</summary>
-        <p>Choose Export text in the demo to download a .txt file. Open it in Typelight for desktop when available, or copy your words into Word, Scrivener or Google Docs. The browser demo and desktop app don’t sync automatically.</p>
-      </details>
-      <details>
-        <summary>Can I open a text file I already have?</summary>
-        <p>The desktop app opens and edits .txt files where they are. In the browser demo, paste text into your personal draft.</p>
-      </details>
-      <details id="privacy">
-        <summary>Where is my writing stored? Who can see it?</summary>
-        <p>Typelight keeps your demo draft in this browser and desktop documents on your computer. It doesn’t send your words to us. Anyone with access to the same browser profile or files may be able to read your writing. If you choose a synced folder, your sync provider handles those files. The demo counts your first three visits locally to tailor a tip in the drawer.</p>
-      </details>
-      <details>
-        <summary>What if I stop using Typelight?</summary>
-        <p>Your desktop files stay in the folder you chose. You can open them in any plain text editor. Automatic version history is stored locally, so keep a separate backup in case you lose your device.</p>
-      </details>
-      <details>
-        <summary>Can I write offline or in silence?</summary>
-        <p>The desktop app works offline after installation. In the demo and desktop app, use Sound to mute the keys or change the volume in settings.</p>
-      </details>
-      <details>
-        <summary>Do I need a physical keyboard?</summary>
-        <p>You can try the demo on a touchscreen. For longer sessions, we recommend a computer and a keyboard.</p>
+        <summary>How do I save what I type here?</summary>
+        <p>The sheet at the top of this page is temporary. Choose <strong>Continue writing online</strong> to save your words in the demo. From then on, the demo saves as you type in this browser only. Download a copy before clearing site data or closing a private window.</p>
       </details>
       <details id="licence">
-        <summary>When can I buy Typelight? Is it a subscription?</summary>
-        <p>The desktop beta is in development for macOS, Windows and Linux. The planned beta price is €19, paid once. We’ll publish system requirements, licence terms, upgrade and refund details before sales open.</p>
+        <summary>How much will Desktop cost?</summary>
+        <p>We plan to charge €19 for the beta, paid once. There’s no subscription. The app is still in development for macOS, Windows and Linux. We’ll publish system requirements, licence terms and details about upgrades and refunds before sales open.</p>
+      </details>
+      <details>
+        <summary>Can I export my draft to another editor?</summary>
+        <p>In the demo, choose <strong>Export text…</strong> to download a .txt file. You can open it in another editor today or in Typelight Desktop when it’s available. The demo doesn’t sync across devices or with Desktop.</p>
+      </details>
+      <details>
+        <summary>Can I open a draft I’ve already started?</summary>
+        <p>Paste your text into the demo to try it out. Desktop will let you open an existing .txt file and save changes directly to it. The files are yours to keep. Back them up separately in case you lose your device.</p>
+      </details>
+      <details id="privacy">
+        <summary>Who can read my writing?</summary>
+        <p>Typelight doesn’t send us your words. Anyone with access to your browser profile or desktop files may be able to read them. If you save to a synced folder, your sync provider handles those files. The demo counts your first three visits in this browser to personalise a tip.</p>
+      </details>
+      <details>
+        <summary>Can I write a novel in Typelight?</summary>
+        <p>Yes. Use the page overview to move through a long draft, or keep each chapter in a separate file on Desktop. You can undo edits and find and replace words. For spell checking and layout, open the plain text in another editor.</p>
+      </details>
+      <details>
+        <summary>Can I turn off the sound and the moving light?</summary>
+        <p>Yes. In Settings, switch off <strong>Typewriter sounds</strong> or turn on <strong>Even reading light</strong>. You can keep typing with the whole page lit.</p>
+      </details>
+      <details>
+        <summary>Can I write on a phone or tablet?</summary>
+        <p>You can try the demo with an on-screen keyboard. For longer sessions, we recommend a physical keyboard and a larger screen.</p>
       </details>
     </section>
 

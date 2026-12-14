@@ -138,7 +138,8 @@
       layer.style.setProperty('--tilt', (still ? 0 : depth * 8 + px * 3) + 'deg');
     }
     window.typelightFillDrawer?.(still);
-    const printing = printLine?.(still, ease);
+    const sentence = window.typelightTools?.(wake, still, px, py);
+    const printing = printLine?.(still, ease, sentence);
     const delta = Math.abs(px - tx) + Math.abs(py - ty) + Math.abs(day - targetDay) + Math.abs(writing - composing);
     if (!still && (elapsed < 2 || delta > .002 || printing)) wake();
   }

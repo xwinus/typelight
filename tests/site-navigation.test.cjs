@@ -36,6 +36,26 @@ test('no displacement filter can double the letters passing beneath the menu', (
   assert.doesNotMatch(fs.readFileSync('site/index.html', 'utf8'), /feDisplacementMap/);
 });
 
+test('scrolling changes only the backdrop opacity, never the navigation layout', () => {
+  const rules = [...css.matchAll(/([^{}]*\.scrolled[^{}]*)\{([^{}]*)\}/g)];
+  assert.ok(rules.length);
+  for (const [, selector, declarations] of rules) {
+    assert.match(selector, /::(?:before|after)/);
+    assert.match(declarations.trim(), /^opacity: 1;$/);
+  }
+});
+
+test('the longest writing action fits the reserved space without displacing section links', () => {
+  const reserve = Number(css.match(/minmax\(calc\((\d+)ch/)[1]);
+  assert.ok(reserve >= 'Continue writing online ↗'.length);
+  assert.match(css, /\.top nav \.nav-demo\s*\{\s*position: absolute;/);
+});
+
+test('the desktop demo positioning cannot pull the link out of the expanded mobile menu', () => {
+  const mobile = css.slice(css.indexOf('@media (max-width: 900px)'));
+  assert.match(mobile, /\.top nav \.nav-demo\s*\{[^}]*position: relative;[^}]*right: auto;[^}]*grid-column: 1 \/ -1;/);
+});
+
 const hero = fs.readFileSync('site/hero.css', 'utf8');
 const cue = fs.readFileSync('site/index.html', 'utf8').match(/<a [^>]+class="explore"[^>]*>(.*?)<\/a>/s)[1];
 

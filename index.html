@@ -685,8 +685,8 @@
 <script src="editor/document-session.js"></script>
 <link rel="stylesheet" href="editor/demo.css?v=21">
 <script src="editor/demo.js?v=21"></script>
-<script src="editor/showcase.js?v=24"></script>
-<link rel="stylesheet" href="editor/showcase.css?v=20">
+<script src="editor/showcase.js?v=26"></script>
+<link rel="stylesheet" href="editor/showcase.css?v=26">
 <script src="editor/import.js"></script>
 <script src="editor/find.js"></script>
 <link rel="stylesheet" href="editor/find.css">
@@ -837,6 +837,7 @@ const isDemo = () => publicDemo ? !isShowcase() : location.hash.toLowerCase() ==
 const DEMO = isDemo();      // sample sheets to play with, and one draft of the visitor's own: editor/demo.js
 const SHOWCASE = isShowcase();   // the website's embedded editors: editor/showcase.js
 const LINE_PREVIEW = SHOWCASE && window.parent !== window && window.name === 'typelight-line';
+const TOOL_PREVIEW = SHOWCASE && window.parent !== window && window.name === 'typelight-tools';
 if (SHOWCASE) root.classList.add('showcase');
 const DESK_TILE = 36;       // one tile of the desk photograph, in line heights
 const TOP_ROWS = 3, BOTTOM_ROWS = 3;   // blank lines above the first line of a sheet, and below its last
@@ -4455,7 +4456,7 @@ if (DEMO) $('demoHistory')?.addEventListener('click', () => demoOffer('history')
 TypelightTooltips.install();
 paintPrefs();
 
-if (!LINE_PREVIEW) snd.load().then(paintPrefs);
+if (!LINE_PREVIEW && !TOOL_PREVIEW) snd.load().then(paintPrefs);
 
 S.text = store.get(TEXT_KEY) || '';
 S.at = Number(store.get(AT_KEY)) || Date.now();
@@ -4466,10 +4467,8 @@ edits.select(S.documentId, S.text);
 ta.value = S.text;
 S.anchor = S.caret = S.text.length;
 light.init();
-if (!LINE_PREVIEW) {
-  drawerLight.init();
-  spread.init();
-}
+if (!LINE_PREVIEW && !TOOL_PREVIEW) drawerLight.init();
+if (!LINE_PREVIEW) spread.init();
 measure();
 restorePosition(initialDocument);
 place(0, 0);
@@ -4512,7 +4511,14 @@ if (SHOWCASE) {
   stamp.setAttribute('aria-hidden', 'true');
   $('desk').append(stamp);
   $('editorInstructions').textContent = 'Escape returns to the website. Choose “Continue writing online” to save your words in this browser.';
-  if (LINE_PREVIEW) {
+  if (TOOL_PREVIEW) {
+    room.inert = true;
+    S.sound = false;
+    root.classList.add('tool-preview');
+    window.previewTools = TypelightShowcase.toolPreview({
+      state: S, ta, setText, onInput, find, spread, edits, accessibility, goTo, get: $, repaint: repaintLines,
+    });
+  } else if (LINE_PREVIEW) {
     root.classList.add('line-preview');
     window.previewLine = TypelightShowcase.linePreview({ state: S, ta, layout, place, renderLines });
   } else TypelightShowcase.install({

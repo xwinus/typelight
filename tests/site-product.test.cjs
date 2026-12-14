@@ -2,7 +2,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { firstLine, demoAction, milestones, previewGuard } = require('../site/site.js');
-const { viewFor, launchMail } = require('../site/product.js');
+const { launchMail } = require('../site/product.js');
+const { viewFor } = require('../site/workbench.js');
 const demo = require('../editor/demo.js');
 
 test('an empty preview can offer a first sentence without repeating the previous one', () => {
@@ -23,21 +24,23 @@ test('a missing sheet never gets an opening, and invalid random values fall back
 test('each editor choice has a corresponding screenshot on the site', () => {
   const html = fs.readFileSync('site/index.html', 'utf8');
   const choices = [...html.matchAll(/data-view="(\w+)"/g)].map(match => match[1]);
-  assert.deepEqual(choices, ['pages', 'find', 'reading']);
+  assert.deepEqual(choices, ['undo', 'find', 'pages', 'reading']);
   const images = [...html.matchAll(/<img src="assets\/img\/(\w+)\.jpg"/g)].map(match => match[1]);
-  assert.deepEqual(images, choices);
+  assert.deepEqual(images, choices.slice(1));
+  assert.ok(html.includes('href="assets/img/app-writing.webp"'));
   for (const name of choices) {
     assert.equal(viewFor(name), name);
-    assert.ok(fs.existsSync('site/assets/img/' + name + '.jpg'));
+    const image = name === 'undo' ? 'app-writing.webp' : name + '.jpg';
+    assert.ok(fs.existsSync('site/assets/img/' + image));
   }
 });
 
-test('the overview is the default editor scene', () => {
-  for (const choice of [undefined, '', 'other']) assert.equal(viewFor(choice), 'pages');
+test('undo is the default editor scene', () => {
+  for (const choice of [undefined, '', 'other']) assert.equal(viewFor(choice), 'undo');
 });
 
 test('prototype names and objects cannot select an editor scene', () => {
-  for (const choice of ['toString', '__proto__', ['reading']]) assert.equal(viewFor(choice), 'pages');
+  for (const choice of ['toString', '__proto__', ['reading']]) assert.equal(viewFor(choice), 'undo');
 });
 
 const page = 'https://example.org/app/site/?source=private#question';

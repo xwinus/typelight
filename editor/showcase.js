@@ -171,7 +171,53 @@
     };
   }
 
-  const api = { is, memoryStore, cadence, typeOut, command, handleEscape, install, linePreview };
+  // Only the inert tools illustration receives this bridge. All changes go through
+  // the editor's normal layout, history, search and page rendering.
+  function toolPreview({ state, ta, setText, onInput, find, spread, edits, accessibility, goTo, get, repaint }) {
+    function reading(on) {
+      if (state.reading !== on) accessibility.command('readingMode');
+    }
+    return {
+      reset(text, caret = text.length) {
+        find.close(false);
+        spread.set(false);
+        reading(false);
+        edits.clear();
+        state.title = 'The night train';
+        setText(text, { caret });
+      },
+      append(text) {
+        ta.setRangeText(text, ta.value.length, ta.value.length, 'end');
+        onInput();
+      },
+      undo: () => edits.undo(),
+      redo: () => edits.redo(),
+      find(word, replacement) {
+        get('findIn').value = word;
+        get('replaceIn').value = replacement;
+        get('replaceStatus').textContent = '';
+        find.start(true);
+        goTo(state.text.indexOf(word));
+      },
+      replace() {
+        const before = state.text;
+        const word = get('findIn').value, replacement = get('replaceIn').value;
+        get('replaceOne').click();
+        const end = state.caret, start = end - replacement.length;
+        if (state.text === before || state.text.slice(start, end) !== replacement) return false;
+        // The real search no longer matches. Keep the new word marked in the
+        // illustration while the two fields still show the original edit.
+        state.found = { hits: [{ s: start, e: end }], cur: 0 };
+        repaint();
+        get('replaceStatus').textContent = 'Replaced “' + word + '” with “' + replacement + '”.';
+        return true;
+      },
+      pages(on) { spread.set(on); },
+      reading,
+    };
+  }
+
+  const api = { is, memoryStore, cadence, typeOut, command, handleEscape, install, linePreview, toolPreview };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else globalThis.TypelightShowcase = api;
 })();
